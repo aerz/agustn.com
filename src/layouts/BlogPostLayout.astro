@@ -1,0 +1,21 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Frontmatter {
+	title: string;
+	pubDate: Date;
+	description: string;
+}
+
+interface Props {
+	frontmatter: Frontmatter;
+}
+
+const { frontmatter } = Astro.props;
+---
+
+<BaseLayout title={frontmatter.title}>
+	<article class="prose dark:prose-invert">
+		<slot />
+	</article>
+</BaseLayout>
