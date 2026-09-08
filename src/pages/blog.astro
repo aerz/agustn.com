@@ -8,7 +8,7 @@ type Frontmatter = {
 };
 
 const posts = Object.values(
-	import.meta.glob<MDXInstance<Frontmatter>>('../posts/*.mdx', { eager: true }),
+	import.meta.glob<MDXInstance<Frontmatter>>('./posts/*.mdx', { eager: true }),
 );
 ---
 
