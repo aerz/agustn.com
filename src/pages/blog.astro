@@ -3,21 +3,21 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import type { MDXInstance } from 'astro';
 
 type Frontmatter = {
-	title: string;
-	pubDate: Date;
-	description: string;
+  title: string;
+  pubDate: Date;
+  description: string;
 };
 
 const posts = Object.values(
-	import.meta.glob<MDXInstance<Frontmatter>>('./posts/*.mdx', { eager: true }),
+  import.meta.glob<MDXInstance<Frontmatter>>('./posts/*.mdx', { eager: true }),
 );
 ---
 
 <BaseLayout title="Blog">
-	<h1>Blog</h1>
-	<ul>
-		{posts.map((post) => (
-			<li><a href={post.url}>{post.frontmatter.title}</a></li>
-		))}
-	</ul>
+  <h1>Blog</h1>
+  <ul>
+    {posts.map((post) => (
+      <li><a href={post.url}>{post.frontmatter.title}</a></li>
+    ))}
+  </ul>
 </BaseLayout>
