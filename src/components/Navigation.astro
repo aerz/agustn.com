@@ -1,0 +1,186 @@
+---
+const normalizePath = (path: string) => path.replace(/\/+$/, '') || '/';
+const currentPath = normalizePath(Astro.url.pathname);
+
+const links = [
+  { href: '/', label: 'Home', isActive: currentPath === '/' },
+  {
+    href: '/blog',
+    label: 'Writing',
+    isActive:
+      currentPath === '/blog' ||
+      currentPath.startsWith('/blog/') ||
+      currentPath.startsWith('/posts/'),
+  },
+  {
+    href: '/links',
+    label: 'Links',
+    isActive: currentPath === '/links' || currentPath.startsWith('/links/'),
+  },
+];
+---
+
+<header class="mx-auto max-w-2xl pt-10" data-navigation>
+  <div class="mt-10 mb-12 flex flex-wrap items-center gap-x-4 gap-y-2">
+    <button
+      type="button"
+      class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-foreground transition-opacity duration-200 hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      aria-label="Open menu"
+      aria-controls="site-menu"
+      aria-expanded="false"
+      data-menu-button
+    >
+      <svg
+        aria-hidden="true"
+        width="15"
+        height="12"
+        viewBox="0 0 15 12"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      >
+        <line
+          class="menu-line menu-line-top"
+          x1="0"
+          y1="6"
+          x2="15"
+          y2="6"
+        ></line>
+        <line
+          class="menu-line menu-line-bottom"
+          x1="0"
+          y1="6"
+          x2="15"
+          y2="6"
+        ></line>
+      </svg>
+    </button>
+
+    <nav
+      id="site-menu"
+      aria-label="Primary navigation"
+      class="flex-wrap items-center gap-x-4 gap-y-2"
+      data-menu
+    >
+      {links.map((link) => (
+        <a
+          href={link.href}
+          aria-current={
+            link.isActive
+              ? currentPath === link.href
+                ? 'page'
+                : 'location'
+              : undefined
+          }
+          class:list={[
+            'rounded-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none',
+            link.isActive
+              ? 'text-foreground'
+              : 'text-muted hover:text-foreground',
+          ]}
+        >
+          {link.label}
+        </a>
+      ))}
+    </nav>
+  </div>
+</header>
+
+<script>
+  const initializeNavigation = () => {
+    const navigations =
+      document.querySelectorAll<HTMLElement>('[data-navigation]');
+
+    navigations.forEach((navigation) => {
+      if (navigation.dataset.initialized === 'true') return;
+
+      const button =
+        navigation.querySelector<HTMLButtonElement>('[data-menu-button]');
+      const menu = navigation.querySelector<HTMLElement>('[data-menu]');
+
+      if (!button || !menu) return;
+
+      navigation.dataset.initialized = 'true';
+
+      const handleKeydown = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') setOpen(false);
+      };
+
+      const setOpen = (open: boolean) => {
+        const hadFocus = menu.contains(document.activeElement);
+        navigation.toggleAttribute('data-open', open);
+        button.setAttribute('aria-expanded', String(open));
+        button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+
+        if (open) {
+          document.addEventListener('keydown', handleKeydown);
+        } else {
+          document.removeEventListener('keydown', handleKeydown);
+          if (hadFocus) button.focus();
+        }
+      };
+
+      button.addEventListener('click', () => {
+        setOpen(button.getAttribute('aria-expanded') !== 'true');
+      });
+
+      menu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setOpen(false));
+      });
+    });
+  };
+
+  initializeNavigation();
+  document.addEventListener('astro:page-load', initializeNavigation);
+</script>
+
+<style>
+  [data-menu] {
+    display: none;
+    opacity: 0;
+    transition:
+      opacity 150ms ease-out,
+      display 150ms allow-discrete;
+  }
+
+  [data-navigation][data-open] [data-menu] {
+    display: flex;
+    opacity: 1;
+  }
+
+  @starting-style {
+    [data-navigation][data-open] [data-menu] {
+      opacity: 0;
+    }
+  }
+
+  .menu-line {
+    transform-box: view-box;
+    transform-origin: center;
+    transition: transform 200ms ease-out;
+  }
+
+  .menu-line-top {
+    transform: translateY(-3px);
+  }
+
+  .menu-line-bottom {
+    transform: translateY(3px);
+  }
+
+  [data-navigation][data-open] .menu-line-top {
+    transform: rotate(45deg);
+  }
+
+  [data-navigation][data-open] .menu-line-bottom {
+    transform: rotate(-45deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-menu],
+    .menu-line {
+      transition: none;
+    }
+  }
+</style>
