@@ -1,21 +1,33 @@
 ---
 import BaseLayout from './BaseLayout.astro';
-
-interface Frontmatter {
-  title: string;
-  pubDate: Date;
-  description: string;
-}
+import { formatDate } from '../lib/formatDate';
+import type { PostFrontmatter } from '../lib/posts';
 
 interface Props {
-  frontmatter: Frontmatter;
+  frontmatter: PostFrontmatter;
 }
 
 const { frontmatter } = Astro.props;
+const pubDate = new Date(frontmatter.pubDate);
 ---
 
 <BaseLayout title={frontmatter.title}>
-  <article class="prose dark:prose-invert">
-    <slot />
-  </article>
+  <main class="mx-auto max-w-2xl">
+    <article>
+      <header class="mb-8">
+        <time
+          datetime={pubDate.toISOString()}
+          class="text-xs font-medium tracking-wide text-muted uppercase"
+        >
+          {formatDate(pubDate)}
+        </time>
+        <h1 class="mt-2 text-2xl font-medium tracking-tight text-balance">
+          {frontmatter.title}
+        </h1>
+      </header>
+      <div class="prose dark:prose-invert">
+        <slot />
+      </div>
+    </article>
+  </main>
 </BaseLayout>
