@@ -9,6 +9,7 @@ interface Props {
 const { title } = Astro.props;
 ---
 
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -17,6 +18,10 @@ const { title } = Astro.props;
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
+    <meta
+      name="description"
+      content="Full-stack developer crafting thoughtful web experiences with attention to detail. Exploring TypeScript and Go to build lasting solutions."
+    />
   </head>
   <body class="min-h-dvh antialiased bg-background text-foreground">
     <Navigation />
