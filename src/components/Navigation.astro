@@ -2,7 +2,43 @@
 const normalizePath = (path: string) => path.replace(/\/+$/, '') || '/';
 const currentPath = normalizePath(Astro.url.pathname);
 
-const links = [
+type Frontmatter = {
+  title: string;
+  pubDate: string | Date;
+  description: string;
+};
+
+type Post = { url: string; frontmatter: Frontmatter };
+
+type PanelItem = { href: string; label: string; meta?: string };
+
+type MenuLink = {
+  href: string;
+  label: string;
+  isActive: boolean;
+  panel?: { label?: string; items: PanelItem[] };
+};
+
+const formatDate = (value: Date) =>
+  value.toLocaleDateString('en-US', {
+    timeZone: 'UTC',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+
+const latestPosts = Object.values(
+  import.meta.glob<Post>('../pages/posts/*.mdx', { eager: true }),
+)
+  .map((post) => ({
+    href: post.url,
+    label: post.frontmatter.title,
+    date: new Date(post.frontmatter.pubDate),
+  }))
+  .sort((a, b) => b.date.valueOf() - a.date.valueOf())
+  .slice(0, 3);
+
+const links: MenuLink[] = [
   { href: '/', label: 'Home', isActive: currentPath === '/' },
   {
     href: '/blog',
@@ -11,6 +47,14 @@ const links = [
       currentPath === '/blog' ||
       currentPath.startsWith('/blog/') ||
       currentPath.startsWith('/posts/'),
+    panel: {
+      label: 'Latest posts',
+      items: latestPosts.map((post) => ({
+        href: post.href,
+        label: post.label,
+        meta: formatDate(post.date),
+      })),
+    },
   },
   {
     href: '/links',
@@ -21,10 +65,10 @@ const links = [
 ---
 
 <header class="mx-auto max-w-2xl pt-10" data-navigation>
-  <div class="mt-10 mb-12 flex flex-wrap items-center gap-x-4 gap-y-2">
+  <div class="relative mt-10 mb-12 flex flex-wrap items-center gap-x-4 gap-y-2">
     <button
       type="button"
-      class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-foreground transition-opacity duration-200 hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-foreground transition-opacity duration-200 hover:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
       aria-label="Open menu"
       aria-controls="site-menu"
       aria-expanded="false"
@@ -60,75 +104,150 @@ const links = [
     <nav
       id="site-menu"
       aria-label="Primary navigation"
-      class="flex-wrap items-center gap-x-4 gap-y-2"
+      class="flex-wrap items-center gap-x-4 gap-y-2 self-stretch"
       data-menu
     >
-      {links.map((link) => (
-        <a
-          href={link.href}
-          aria-current={
-            link.isActive
-              ? currentPath === link.href
-                ? 'page'
-                : 'location'
-              : undefined
-          }
-          class:list={[
-            'rounded-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none',
-            link.isActive
-              ? 'text-foreground'
-              : 'text-muted hover:text-foreground',
-          ]}
-        >
-          {link.label}
-        </a>
+      {links.map((link, index) => (
+        <div class="flex items-center self-stretch" data-nav-item>
+          <a
+            href={link.href}
+            aria-current={
+              link.isActive
+                ? currentPath === link.href
+                  ? 'page'
+                  : 'location'
+                : undefined
+            }
+            aria-expanded={link.panel ? 'false' : undefined}
+            aria-controls={link.panel ? `menu-panel-${index}` : undefined}
+            class:list={[
+              'inline-flex items-center gap-1 rounded-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none',
+              link.isActive
+                ? 'text-foreground'
+                : 'text-muted hover:text-foreground',
+            ]}
+          >
+            {link.label}
+            {link.panel && (
+              <svg
+                class="menu-chevron size-3"
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.75"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="4,6 8,10 12,6"></polyline>
+              </svg>
+            )}
+          </a>
+
+          {link.panel && (
+            <div
+              id={`menu-panel-${index}`}
+              class="menu-panel absolute top-full left-0 z-50 w-full pt-2"
+            >
+              <div class="w-full rounded-lg border border-border bg-background p-2 shadow-lg">
+                {link.panel.label && (
+                  <p class="px-2 pt-1 pb-1 text-xs font-medium tracking-wide text-muted uppercase">
+                    {link.panel.label}
+                  </p>
+                )}
+                <div class="grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-6">
+                  {link.panel.items.map((item) => (
+                    <a
+                      href={item.href}
+                      class="flex items-baseline justify-between gap-3 rounded-md px-2 py-1.5 text-sm text-muted transition-colors duration-200 hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+                    >
+                      <span>{item.label}</span>
+                      {item.meta && <span class="text-xs">{item.meta}</span>}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       ))}
     </nav>
   </div>
 </header>
 
 <script>
-  const initializeNavigation = () => {
-    const navigations =
-      document.querySelectorAll<HTMLElement>('[data-navigation]');
+  const setupMenuToggle = (
+    navigation: HTMLElement,
+    button: HTMLButtonElement,
+    menu: HTMLElement,
+  ) => {
+    const handleKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
 
-    navigations.forEach((navigation) => {
-      if (navigation.dataset.initialized === 'true') return;
+    const setOpen = (open: boolean) => {
+      const hadFocus = menu.contains(document.activeElement);
+      navigation.toggleAttribute('data-open', open);
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
 
-      const button =
-        navigation.querySelector<HTMLButtonElement>('[data-menu-button]');
-      const menu = navigation.querySelector<HTMLElement>('[data-menu]');
+      if (open) {
+        document.addEventListener('keydown', handleKeydown);
+      } else {
+        document.removeEventListener('keydown', handleKeydown);
+        if (hadFocus) button.focus();
+      }
+    };
 
-      if (!button || !menu) return;
-
-      navigation.dataset.initialized = 'true';
-
-      const handleKeydown = (event: KeyboardEvent) => {
-        if (event.key === 'Escape') setOpen(false);
-      };
-
-      const setOpen = (open: boolean) => {
-        const hadFocus = menu.contains(document.activeElement);
-        navigation.toggleAttribute('data-open', open);
-        button.setAttribute('aria-expanded', String(open));
-        button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-
-        if (open) {
-          document.addEventListener('keydown', handleKeydown);
-        } else {
-          document.removeEventListener('keydown', handleKeydown);
-          if (hadFocus) button.focus();
-        }
-      };
-
-      button.addEventListener('click', () => {
-        setOpen(button.getAttribute('aria-expanded') !== 'true');
-      });
-
-      menu.querySelectorAll('a').forEach((link) => {
-        link.addEventListener('click', () => setOpen(false));
-      });
+    button.addEventListener('click', () => {
+      setOpen(button.getAttribute('aria-expanded') !== 'true');
     });
+
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+  };
+
+  const setupNavItems = (navigation: HTMLElement) => {
+    navigation
+      .querySelectorAll<HTMLElement>('[data-nav-item]')
+      .forEach((item) => {
+        const trigger =
+          item.querySelector<HTMLAnchorElement>('[aria-expanded]');
+
+        if (!trigger) return;
+
+        const setExpanded = (expanded: boolean) => {
+          trigger.setAttribute('aria-expanded', String(expanded));
+        };
+
+        item.addEventListener('mouseenter', () => setExpanded(true));
+        item.addEventListener('focusin', () => setExpanded(true));
+        item.addEventListener('mouseleave', () => setExpanded(false));
+        item.addEventListener('focusout', (event) => {
+          if (!item.contains(event.relatedTarget as Node | null)) {
+            setExpanded(false);
+          }
+        });
+      });
+  };
+
+  const initializeNavigation = () => {
+    document
+      .querySelectorAll<HTMLElement>('[data-navigation]')
+      .forEach((navigation) => {
+        if (navigation.dataset.initialized === 'true') return;
+
+        const button =
+          navigation.querySelector<HTMLButtonElement>('[data-menu-button]');
+        const menu = navigation.querySelector<HTMLElement>('[data-menu]');
+
+        if (!button || !menu) return;
+
+        navigation.dataset.initialized = 'true';
+        setupMenuToggle(navigation, button, menu);
+        setupNavItems(navigation);
+      });
   };
 
   initializeNavigation();
@@ -155,6 +274,45 @@ const links = [
     }
   }
 
+  @media (min-width: 48rem) {
+    [data-menu] {
+      display: flex;
+      opacity: 1;
+      transition: none;
+    }
+
+    [data-menu-button] {
+      display: none;
+    }
+  }
+
+  .menu-panel {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition:
+      visibility 0s linear 120ms,
+      opacity 120ms ease-out,
+      transform 120ms ease-out;
+  }
+
+  [data-nav-item]:is(:hover, :focus-within) > .menu-panel {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .menu-chevron {
+    transition: transform 200ms ease-out;
+  }
+
+  [data-nav-item]:is(:hover, :focus-within) > a .menu-chevron {
+    transform: rotate(180deg);
+  }
+
   .menu-line {
     transform-box: view-box;
     transform-origin: center;
@@ -179,7 +337,9 @@ const links = [
 
   @media (prefers-reduced-motion: reduce) {
     [data-menu],
-    .menu-line {
+    .menu-line,
+    .menu-panel,
+    .menu-chevron {
       transition: none;
     }
   }
