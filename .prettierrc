@@ -7,6 +7,12 @@
       "options": {
         "parser": "astro"
       }
+    },
+    {
+      "files": [".vscode/*.json", "tsconfig.json"],
+      "options": {
+        "parser": "jsonc"
+      }
     }
   ]
 }
