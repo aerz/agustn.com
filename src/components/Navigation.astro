@@ -223,12 +223,24 @@ const links: MenuLink[] = [
 
         item.addEventListener('mouseenter', () => setExpanded(true));
         item.addEventListener('focusin', () => setExpanded(true));
-        item.addEventListener('mouseleave', () => setExpanded(false));
+        item.addEventListener('mouseleave', () => {
+          setExpanded(false);
+          item.removeAttribute('data-hover-suppressed');
+        });
         item.addEventListener('focusout', (event) => {
           if (!item.contains(event.relatedTarget as Node | null)) {
             setExpanded(false);
           }
         });
+
+        const suppressHover = () => {
+          if (item.matches(':hover')) {
+            item.setAttribute('data-hover-suppressed', '');
+          }
+        };
+
+        suppressHover();
+        requestAnimationFrame(() => requestAnimationFrame(suppressHover));
       });
   };
 
@@ -297,7 +309,8 @@ const links: MenuLink[] = [
       transform 120ms ease-out;
   }
 
-  [data-nav-item]:is(:hover, :focus-within) > .menu-panel {
+  [data-nav-item]:is(:hover:not([data-hover-suppressed]), :focus-within)
+    > .menu-panel {
     visibility: visible;
     opacity: 1;
     pointer-events: auto;
@@ -309,7 +322,9 @@ const links: MenuLink[] = [
     transition: transform 200ms ease-out;
   }
 
-  [data-nav-item]:is(:hover, :focus-within) > a .menu-chevron {
+  [data-nav-item]:is(:hover:not([data-hover-suppressed]), :focus-within)
+    > a
+    .menu-chevron {
     transform: rotate(180deg);
   }
 
