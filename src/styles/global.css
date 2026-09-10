@@ -1,32 +1,32 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --color-background: #F5F7F8;
-  --color-surface: #E7EBEF;
-  --color-surface-muted: #EEF1F3;
-  --color-border: #D9DEE3;
-  --color-foreground: #28313A;
-  --color-muted: #65717D;
-  --color-accent: #B64E2E;
+  --color-background: #f5f7f8;
+  --color-surface: #e7ebef;
+  --color-surface-muted: #eef1f3;
+  --color-border: #d9dee3;
+  --color-foreground: #28313a;
+  --color-muted: #65717d;
+  --color-accent: #b64e2e;
   --color-accent-secondary: #946409;
-  --color-info: #34779D;
-  --color-success: #5A772B;
-  --color-danger: #BE3E50;
+  --color-info: #34779d;
+  --color-success: #5a772b;
+  --color-danger: #be3e50;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-background: #272C33;
-    --color-surface: #1C2127;
-    --color-surface-muted: #22272E;
-    --color-border: #30363E;
-    --color-foreground: #DCE1E6;
-    --color-muted: #929BA5;
-    --color-accent: #D58A6F;
-    --color-accent-secondary: #C6A15A;
-    --color-info: #7FA2BA;
-    --color-success: #94A477;
-    --color-danger: #D47A7F;
+    --color-background: #272c33;
+    --color-surface: #1c2127;
+    --color-surface-muted: #22272e;
+    --color-border: #30363e;
+    --color-foreground: #dce1e6;
+    --color-muted: #929ba5;
+    --color-accent: #d58a6f;
+    --color-accent-secondary: #c6a15a;
+    --color-info: #7fa2ba;
+    --color-success: #94a477;
+    --color-danger: #d47a7f;
   }
 }
