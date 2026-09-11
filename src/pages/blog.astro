@@ -3,13 +3,13 @@ import Rss from '@lucide/astro/icons/rss';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { formatDate } from '../lib/formatDate';
 import { getPosts } from '../lib/posts';
-import { iconButtonClass } from '../lib/ui';
+import { iconButtonClass, rowLinkClass } from '../lib/ui';
 
 const posts = getPosts();
 ---
 
 <BaseLayout title="Writing">
-  <main class="mx-auto max-w-2xl">
+  <main class="page-container">
     <header class="mb-10">
       <div class="flex items-center justify-between gap-4">
         <h1 class="text-2xl font-medium tracking-tight text-balance">
@@ -33,10 +33,7 @@ const posts = getPosts();
       <ul class="-ml-2 space-y-1">
         {posts.map((post) => (
           <li>
-            <a
-              href={post.url}
-              class="block rounded-md border border-transparent px-2 py-2.5 transition-colors duration-200 hover:border-border hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
-            >
+            <a href={post.url} class:list={[rowLinkClass, 'block px-2 py-2.5']}>
               <time
                 datetime={post.date.toISOString()}
                 class="block text-xs font-medium tracking-wide text-muted uppercase"

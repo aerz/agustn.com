@@ -4,7 +4,7 @@ import { textButtonClass } from '../lib/ui';
 
 const year = new Date().getFullYear();
 
-const linkClass = `inline-flex p-1 ${textButtonClass}`;
+const linkClass = ['inline-flex p-1', textButtonClass];
 
 const digitColumns = Array.from({ length: 10 }, (_, column) => {
   const exponent = 9 - column;
@@ -17,7 +17,7 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
 ---
 
 <footer
-  class="mx-auto mt-24 flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border pt-6 pb-10"
+  class="page-container mt-24 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border pt-6 pb-10"
   data-footer
 >
   <ul class="flex items-center gap-3">
@@ -26,7 +26,7 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
         href="https://github.com/aerz"
         rel="me"
         aria-label="GitHub"
-        class={linkClass}
+        class:list={linkClass}
       >
         <svg
           class="size-4"
@@ -39,15 +39,19 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
       </a>
     </li>
     <li>
-      <a href="mailto:hello@agustn.com" aria-label="Email" class={linkClass}>
+      <a
+        href="mailto:hello@agustn.com"
+        aria-label="Email"
+        class:list={linkClass}
+      >
         <Mail size={16} stroke-width={1.5} aria-hidden="true" />
       </a>
     </li>
   </ul>
   <p class="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-1 text-right text-xs text-muted">
-    <span class="footer-terminal-output">
+    <span class="relative inline-flex items-baseline gap-1">
       <span
-        class="footer-terminal-context font-mono"
+        class="hidden items-baseline font-mono mr-[1ch] whitespace-nowrap"
         aria-hidden="true"
         data-timestamp-context
       >
@@ -59,14 +63,20 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
         aria-label="Show Unix timestamp"
         data-timestamp-button
       >
-        <span class="footer-timestamp-window">
-          <span data-timestamp-label>{year}</span>
-          <span class="font-mono" aria-hidden="true" data-digit-display>
+        <span class="inline-block overflow-hidden align-bottom">
+          <span class="inline-block" data-timestamp-label>
+            {year}
+          </span>
+          <span class="hidden font-mono" aria-hidden="true" data-digit-display>
             {digitColumns.map(({ cycle, digits }) => (
-              <span class="footer-digit-slot">
-                <span style={`--cycle: ${cycle}s`} data-digit-track>
+              <span class="inline-block h-[1em] w-[1ch] overflow-hidden align-bottom">
+                <span
+                  class="flex flex-col"
+                  style={`--cycle: ${cycle}s`}
+                  data-digit-track
+                >
                   {digits.map((digit) => (
-                    <span class="footer-digit">{digit}</span>
+                    <span class="block h-[1em] text-center">{digit}</span>
                   ))}
                 </span>
               </span>
@@ -75,7 +85,7 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
         </span>
       </button>
       <span
-        class="footer-timestamp-interrupt font-mono font-medium"
+        class="footer-timestamp-interrupt absolute left-0 hidden pointer-events-none top-[calc(100%_+_0.125rem)] font-mono font-medium"
         aria-hidden="true"
       >
         ^C
@@ -181,17 +191,17 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
     };
 
     const finishTimestamp = () => {
-      footer.removeAttribute('data-timestamp-active');
-      footer.removeAttribute('data-timestamp-interrupted');
-      footer.removeAttribute('data-timestamp-exiting');
+      footer.toggleAttribute('data-timestamp-active', false);
+      footer.toggleAttribute('data-timestamp-interrupted', false);
+      footer.toggleAttribute('data-timestamp-exiting', false);
       button.setAttribute('aria-label', 'Show Unix timestamp');
       status.textContent = 'Showing year';
 
       if (reducedMotion) return;
 
-      footer.setAttribute('data-timestamp-returning', '');
+      footer.toggleAttribute('data-timestamp-returning', true);
       window.setTimeout(() => {
-        footer.removeAttribute('data-timestamp-returning');
+        footer.toggleAttribute('data-timestamp-returning', false);
       }, exitDuration);
     };
 
@@ -203,7 +213,7 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
         return;
       }
 
-      footer.setAttribute('data-timestamp-exiting', '');
+      footer.toggleAttribute('data-timestamp-exiting', true);
 
       if (!footer.hasAttribute('data-timestamp-interrupted')) {
         status.textContent = interruptedStatus;
@@ -213,13 +223,13 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
     };
 
     const interruptTimestamp = () => {
-      footer.setAttribute('data-timestamp-interrupted', '');
+      footer.toggleAttribute('data-timestamp-interrupted', true);
       status.textContent = interruptedStatus;
     };
 
     const startTimestamp = () => {
       clearTimers();
-      footer.removeAttribute('data-timestamp-returning');
+      footer.toggleAttribute('data-timestamp-returning', false);
       const now = Date.now();
       const nowSeconds = now / 1000;
       const activeUntil = now + timestampDuration;
@@ -239,7 +249,7 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
         return { index, period, track };
       });
 
-      footer.setAttribute('data-timestamp-active', '');
+      footer.toggleAttribute('data-timestamp-active', true);
       button.setAttribute('aria-label', 'Hide Unix timestamp');
       status.textContent = `Showing Unix timestamp: ${getTimestamp()}`;
 
@@ -289,15 +299,8 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
 </script>
 
 <style>
-  .footer-timestamp-window {
-    display: inline-block;
-    overflow: hidden;
-    vertical-align: bottom;
-  }
-
-  [data-timestamp-context],
-  [data-digit-display] {
-    display: none;
+  [data-footer] {
+    --timestamp-flash: 180ms;
   }
 
   [data-footer][data-timestamp-active] [data-timestamp-context],
@@ -307,20 +310,7 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
     font-variant-numeric: tabular-nums;
     line-height: 1;
     animation: footer-timestamp-enter var(--timestamp-exit)
-      cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .footer-terminal-output {
-    position: relative;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.25rem;
-  }
-
-  .footer-terminal-context {
-    align-items: baseline;
-    margin-right: 1ch;
-    white-space: nowrap;
+      var(--ease-out-quart);
   }
 
   [data-timestamp-context],
@@ -337,20 +327,12 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
     [data-timestamp-context],
   [data-footer][data-timestamp-active][data-timestamp-exiting]
     [data-digit-display] {
-    animation: footer-timestamp-exit var(--timestamp-exit)
-      cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: footer-timestamp-exit var(--timestamp-exit) var(--ease-out-quart)
+      both;
   }
 
   [data-footer][data-timestamp-active] [data-timestamp-label] {
     display: none;
-  }
-
-  .footer-timestamp-interrupt {
-    position: absolute;
-    top: calc(100% + 0.125rem);
-    left: 0;
-    display: none;
-    pointer-events: none;
   }
 
   .footer-timestamp-interrupt::after {
@@ -363,42 +345,24 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
 
   [data-footer][data-timestamp-interrupted] .footer-timestamp-interrupt {
     display: inline-block;
-    animation: footer-timestamp-interrupt-enter 180ms steps(2, end) both;
+    animation: footer-timestamp-interrupt-enter var(--timestamp-flash)
+      steps(2, end) both;
   }
 
   [data-footer][data-timestamp-interrupted][data-timestamp-exiting]
     .footer-timestamp-interrupt {
     display: inline-block;
-    animation: footer-timestamp-interrupt-exit 180ms steps(2, end) both;
-  }
-
-  [data-timestamp-label] {
-    display: inline-block;
+    animation: footer-timestamp-interrupt-exit var(--timestamp-flash)
+      steps(2, end) both;
   }
 
   [data-footer][data-timestamp-returning] [data-timestamp-label] {
     animation: footer-timestamp-enter var(--timestamp-exit)
-      cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .footer-digit-slot {
-    display: inline-block;
-    width: 1ch;
-    height: 1em;
-    overflow: hidden;
-    vertical-align: bottom;
+      var(--ease-out-quart);
   }
 
   [data-digit-track] {
-    display: flex;
-    flex-direction: column;
-    transition: transform var(--timestamp-digit) cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-
-  .footer-digit {
-    display: block;
-    height: 1em;
-    text-align: center;
+    transition: transform var(--timestamp-digit) var(--ease-out-quart);
   }
 
   @keyframes footer-timestamp-enter {
