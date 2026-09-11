@@ -45,41 +45,52 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
     </li>
   </ul>
   <p class="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-1 text-right text-xs text-muted">
-    <span
-      class="footer-terminal-context font-mono"
-      aria-hidden="true"
-      data-timestamp-context
-    >
-      $ date +%s
-    </span>
-    <button
-      type="button"
-      class={textButtonClass}
-      aria-label="Show Unix timestamp"
-      data-timestamp-button
-    >
-      <span class="footer-timestamp-window">
-        <span data-timestamp-label>{year}</span>
-        <span class="font-mono" aria-hidden="true" data-digit-display>
-          {digitColumns.map(({ cycle, digits }) => (
-            <span class="footer-digit-slot">
-              <span style={`--cycle: ${cycle}s`} data-digit-track>
-                {digits.map((digit) => (
-                  <span class="footer-digit">{digit}</span>
-                ))}
-              </span>
-            </span>
-          ))}
-        </span>
+    <span class="footer-terminal-output">
+      <span
+        class="footer-terminal-context font-mono"
+        aria-hidden="true"
+        data-timestamp-context
+      >
+        $ date +%s
       </span>
-    </button>
+      <button
+        type="button"
+        class={textButtonClass}
+        aria-label="Show Unix timestamp"
+        data-timestamp-button
+      >
+        <span class="footer-timestamp-window">
+          <span data-timestamp-label>{year}</span>
+          <span class="font-mono" aria-hidden="true" data-digit-display>
+            {digitColumns.map(({ cycle, digits }) => (
+              <span class="footer-digit-slot">
+                <span style={`--cycle: ${cycle}s`} data-digit-track>
+                  {digits.map((digit) => (
+                    <span class="footer-digit">{digit}</span>
+                  ))}
+                </span>
+              </span>
+            ))}
+          </span>
+        </span>
+      </button>
+      <span
+        class="footer-timestamp-interrupt font-mono font-medium"
+        aria-hidden="true"
+      >
+        ^C
+      </span>
+    </span>
     <span class="sr-only" aria-live="polite" data-timestamp-status></span>
   </p>
 </footer>
 
 <script>
   const timestampDuration = 5000;
+  const interruptDuration = 1000;
+  const exitDuration = 240;
   const digitTransitionDuration = 160;
+  const interruptedStatus = 'Command interrupted';
 
   const getTimestamp = () => Math.floor(Date.now() / 1000).toString();
 
@@ -101,11 +112,20 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
     if (!button || !status) return;
 
     let resetTimer: number | undefined;
+    let interruptTimer: number | undefined;
     let transitionFrame: number | undefined;
     const digitTimers = new Set<number>();
 
+    footer.style.setProperty('--timestamp-interrupt', `${interruptDuration}ms`);
+    footer.style.setProperty('--timestamp-exit', `${exitDuration}ms`);
+    footer.style.setProperty(
+      '--timestamp-digit',
+      `${digitTransitionDuration}ms`,
+    );
+
     const clearTimers = () => {
       window.clearTimeout(resetTimer);
+      window.clearTimeout(interruptTimer);
       digitTimers.forEach((timer) => window.clearTimeout(timer));
       digitTimers.clear();
 
@@ -126,7 +146,7 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
     ) => {
       const transitionStart = nextBoundary - transitionDuration;
 
-      if (transitionStart >= activeUntil) return;
+      if (nextBoundary > activeUntil) return;
 
       const delay = Math.max(0, transitionStart - Date.now());
       const timer = window.setTimeout(() => {
@@ -160,15 +180,46 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
       digitTimers.add(timer);
     };
 
-    const stopTimestamp = () => {
-      clearTimers();
+    const finishTimestamp = () => {
       footer.removeAttribute('data-timestamp-active');
+      footer.removeAttribute('data-timestamp-interrupted');
+      footer.removeAttribute('data-timestamp-exiting');
       button.setAttribute('aria-label', 'Show Unix timestamp');
       status.textContent = 'Showing year';
+
+      if (reducedMotion) return;
+
+      footer.setAttribute('data-timestamp-returning', '');
+      window.setTimeout(() => {
+        footer.removeAttribute('data-timestamp-returning');
+      }, exitDuration);
+    };
+
+    const stopTimestamp = () => {
+      clearTimers();
+
+      if (reducedMotion) {
+        finishTimestamp();
+        return;
+      }
+
+      footer.setAttribute('data-timestamp-exiting', '');
+
+      if (!footer.hasAttribute('data-timestamp-interrupted')) {
+        status.textContent = interruptedStatus;
+      }
+
+      window.setTimeout(finishTimestamp, exitDuration);
+    };
+
+    const interruptTimestamp = () => {
+      footer.setAttribute('data-timestamp-interrupted', '');
+      status.textContent = interruptedStatus;
     };
 
     const startTimestamp = () => {
       clearTimers();
+      footer.removeAttribute('data-timestamp-returning');
       const now = Date.now();
       const nowSeconds = now / 1000;
       const activeUntil = now + timestampDuration;
@@ -205,10 +256,15 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
         scheduleDigit(digit, activeUntil, nextBoundary, transitionDuration);
       });
 
-      resetTimer = window.setTimeout(stopTimestamp, timestampDuration);
+      interruptTimer = window.setTimeout(() => {
+        interruptTimestamp();
+        resetTimer = window.setTimeout(stopTimestamp, interruptDuration);
+      }, timestampDuration);
     };
 
     button.addEventListener('click', () => {
+      if (footer.hasAttribute('data-timestamp-exiting')) return;
+
       if (footer.hasAttribute('data-timestamp-active')) {
         stopTimestamp();
       } else {
@@ -250,7 +306,15 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
     align-items: baseline;
     font-variant-numeric: tabular-nums;
     line-height: 1;
-    animation: footer-timestamp-enter 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: footer-timestamp-enter var(--timestamp-exit)
+      cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .footer-terminal-output {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
   }
 
   .footer-terminal-context {
@@ -259,12 +323,62 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
     white-space: nowrap;
   }
 
+  [data-timestamp-context],
+  [data-digit-display] {
+    transition: opacity 160ms ease-out;
+  }
+
+  [data-footer][data-timestamp-interrupted] [data-timestamp-context],
+  [data-footer][data-timestamp-interrupted] [data-digit-display] {
+    opacity: 0.65;
+  }
+
+  [data-footer][data-timestamp-active][data-timestamp-exiting]
+    [data-timestamp-context],
+  [data-footer][data-timestamp-active][data-timestamp-exiting]
+    [data-digit-display] {
+    animation: footer-timestamp-exit var(--timestamp-exit)
+      cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
   [data-footer][data-timestamp-active] [data-timestamp-label] {
     display: none;
   }
 
+  .footer-timestamp-interrupt {
+    position: absolute;
+    top: calc(100% + 0.125rem);
+    left: 0;
+    display: none;
+    pointer-events: none;
+  }
+
+  .footer-timestamp-interrupt::after {
+    display: inline-block;
+    margin-left: 0.25ch;
+    content: '█';
+    animation: footer-timestamp-cursor-blink
+      calc(var(--timestamp-interrupt) / 2) steps(1, end) 2 both;
+  }
+
+  [data-footer][data-timestamp-interrupted] .footer-timestamp-interrupt {
+    display: inline-block;
+    animation: footer-timestamp-interrupt-enter 180ms steps(2, end) both;
+  }
+
+  [data-footer][data-timestamp-interrupted][data-timestamp-exiting]
+    .footer-timestamp-interrupt {
+    display: inline-block;
+    animation: footer-timestamp-interrupt-exit 180ms steps(2, end) both;
+  }
+
   [data-timestamp-label] {
     display: inline-block;
+  }
+
+  [data-footer][data-timestamp-returning] [data-timestamp-label] {
+    animation: footer-timestamp-enter var(--timestamp-exit)
+      cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .footer-digit-slot {
@@ -278,7 +392,7 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
   [data-digit-track] {
     display: flex;
     flex-direction: column;
-    transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform var(--timestamp-digit) cubic-bezier(0.2, 0.8, 0.2, 1);
   }
 
   .footer-digit {
@@ -302,12 +416,77 @@ const digitColumns = Array.from({ length: 10 }, (_, column) => {
     }
   }
 
+  @keyframes footer-timestamp-exit {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    25% {
+      opacity: 1;
+      transform: translateY(-6%);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+
+  @keyframes footer-timestamp-interrupt-enter {
+    from {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+      transform: translateY(-0.35em);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0);
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes footer-timestamp-interrupt-exit {
+    from {
+      opacity: 1;
+      clip-path: inset(0);
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      clip-path: inset(0 100% 0 0);
+      transform: translateY(-0.35em);
+    }
+  }
+
+  @keyframes footer-timestamp-cursor-blink {
+    0%,
+    49% {
+      opacity: 1;
+    }
+    50%,
+    100% {
+      opacity: 0;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     [data-footer][data-timestamp-active] [data-digit-display] {
       animation: none;
     }
 
+    [data-footer][data-timestamp-interrupted] .footer-timestamp-interrupt {
+      animation: none;
+    }
+
+    .footer-timestamp-interrupt::after {
+      animation: none;
+    }
+
     [data-digit-track] {
+      transition: none;
+    }
+
+    [data-timestamp-context],
+    [data-digit-display] {
       transition: none;
     }
   }
