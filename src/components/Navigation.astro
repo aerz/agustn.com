@@ -1,8 +1,9 @@
 ---
 import ChevronDown from '@lucide/astro/icons/chevron-down';
+import Menu from '@lucide/astro/icons/menu';
 import { formatDate } from '../lib/formatDate';
 import { getPosts } from '../lib/posts';
-import { iconButtonClass } from '../lib/ui';
+import { iconButtonClass, rowLinkClass } from '../lib/ui';
 import ThemeToggle from './ThemeToggle.astro';
 
 const normalizePath = (path: string) => path.replace(/\/+$/, '') || '/';
@@ -47,42 +48,26 @@ const links: MenuLink[] = [
 ];
 ---
 
-<header class="mx-auto w-full max-w-2xl pt-10" data-navigation>
-  <div class="relative mt-10 mb-12 flex items-center justify-between gap-x-4">
+<header class="page-container md:pt-10" data-navigation>
+  <div
+    class="relative flex items-center justify-between gap-x-4 max-md:min-h-14 max-md:mt-(--bar-gap) md:mt-10 md:mb-12"
+    data-navigation-bar
+  >
     <div class="flex min-w-0 flex-1 items-center gap-x-4">
       <button
         type="button"
-        class={iconButtonClass}
+        class:list={[iconButtonClass, 'md:hidden']}
         aria-label="Open menu"
         aria-controls="site-menu"
         aria-expanded="false"
         data-menu-button
       >
-        <svg
+        <Menu
+          class="menu-icon"
+          size={22}
+          stroke-width={1.5}
           aria-hidden="true"
-          width="15"
-          height="12"
-          viewBox="0 0 15 12"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-        >
-          <line
-            class="menu-line menu-line-top"
-            x1="0"
-            y1="6"
-            x2="15"
-            y2="6"
-          ></line>
-          <line
-            class="menu-line menu-line-bottom"
-            x1="0"
-            y1="6"
-            x2="15"
-            y2="6"
-          ></line>
-        </svg>
+        />
       </button>
 
       <nav
@@ -91,79 +76,140 @@ const links: MenuLink[] = [
         class="min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 self-stretch"
         data-menu
       >
-        {links.map((link, index) => (
-          <div class="flex items-center self-stretch" data-nav-item>
-            <a
-              href={link.href}
-              aria-current={
-                link.isActive
-                  ? currentPath === link.href
-                    ? 'page'
-                    : 'location'
-                  : undefined
-              }
-              aria-expanded={link.panel ? 'false' : undefined}
-              aria-controls={link.panel ? `menu-panel-${index}` : undefined}
-              class:list={[
-                'inline-flex items-center gap-1 rounded-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none',
-                link.isActive
-                  ? 'text-foreground'
-                  : 'text-muted hover:text-foreground',
-              ]}
+        <div class="page-container md:contents">
+          {links.map((link, index) => (
+            <div
+              class="flex items-center self-stretch max-md:w-full max-md:flex-col max-md:items-stretch"
+              data-nav-item
             >
-              {link.label}
-              {link.panel && (
-                <ChevronDown
-                  class="menu-chevron"
-                  size={12}
-                  stroke-width={2.625}
-                  aria-hidden="true"
-                />
-              )}
-            </a>
-
-            {link.panel && (
-              <div
-                id={`menu-panel-${index}`}
-                class="menu-panel absolute top-full left-0 z-50 w-full pt-2"
+              <a
+                href={link.href}
+                aria-current={
+                  link.isActive
+                    ? currentPath === link.href
+                      ? 'page'
+                      : 'location'
+                    : undefined
+                }
+                aria-expanded={link.panel ? 'false' : undefined}
+                aria-controls={link.panel ? `menu-panel-${index}` : undefined}
+                class:list={[
+                  'inline-flex items-center gap-1 rounded-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none max-md:w-full max-md:py-3.5 max-md:text-lg',
+                  link.isActive
+                    ? 'text-foreground'
+                    : 'text-muted hover:text-foreground',
+                ]}
               >
-                <div class="w-full rounded-lg border border-border bg-background p-2 shadow-lg">
-                  {link.panel.label && (
-                    <p class="px-2 pt-1 pb-1 text-xs font-medium tracking-wide text-muted uppercase">
-                      {link.panel.label}
-                    </p>
-                  )}
-                  <div class="grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-6">
-                    {link.panel.items.map((item) => (
-                      <a
-                        href={item.href}
-                        class="flex items-baseline justify-between gap-3 rounded-md border border-transparent px-2 py-1.5 text-sm text-muted transition-colors duration-200 hover:border-border hover:bg-surface hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
-                      >
-                        <span>{item.label}</span>
-                        {item.meta && <span class="text-xs">{item.meta}</span>}
-                      </a>
-                    ))}
+                {link.label}
+                {link.panel && (
+                  <ChevronDown
+                    class="menu-chevron max-md:hidden"
+                    size={12}
+                    stroke-width={2.625}
+                    aria-hidden="true"
+                  />
+                )}
+              </a>
+
+              {link.panel && (
+                <div
+                  id={`menu-panel-${index}`}
+                  class="menu-panel absolute top-full left-0 z-50 w-full pt-2 max-md:hidden"
+                >
+                  <div class="w-full rounded-lg border border-border bg-background p-2 shadow-lg">
+                    {link.panel.label && (
+                      <p class="px-2 pt-1 pb-1 text-xs font-medium tracking-wide text-muted uppercase">
+                        {link.panel.label}
+                      </p>
+                    )}
+                    <div class="grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-6">
+                      {link.panel.items.map((item) => (
+                        <a
+                          href={item.href}
+                          class:list={[
+                            rowLinkClass,
+                            'flex items-baseline justify-between gap-3 px-2 py-1.5 text-sm text-muted hover:text-foreground',
+                          ]}
+                        >
+                          <span>{item.label}</span>
+                          {item.meta && (
+                            <span class="text-xs">{item.meta}</span>
+                          )}
+                        </a>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
+          ))}
+
+          <div class="mt-4 md:hidden">
+            <ThemeToggle />
           </div>
-        ))}
+        </div>
       </nav>
     </div>
 
-    <ThemeToggle />
+    <div class="hidden md:flex">
+      <ThemeToggle />
+    </div>
   </div>
 </header>
 
 <script>
+  import { DESKTOP_MEDIA_QUERY } from '../lib/ui';
+
+  const desktopQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
+
   const setupMenuToggle = (
     navigation: HTMLElement,
     button: HTMLButtonElement,
     menu: HTMLElement,
   ) => {
+    const bar = navigation.querySelector<HTMLElement>('[data-navigation-bar]');
+
+    const updateMenuOffset = () => {
+      if (!bar) return;
+
+      navigation.style.setProperty(
+        '--menu-top',
+        `${Math.round(bar.getBoundingClientRect().bottom)}px`,
+      );
+    };
+
+    const setPageInert = (inert: boolean) => {
+      document
+        .querySelectorAll<HTMLElement>('[data-page-content], [data-footer]')
+        .forEach((element) => {
+          element.toggleAttribute('inert', inert);
+        });
+    };
+
     const handleKeydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        setOpen(false);
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+
+      const focusable = [
+        button,
+        ...Array.from(menu.querySelectorAll<HTMLElement>('a, button')).filter(
+          (element) => element.offsetParent !== null,
+        ),
+      ];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
 
     const setOpen = (open: boolean) => {
@@ -171,9 +217,13 @@ const links: MenuLink[] = [
       navigation.toggleAttribute('data-open', open);
       button.setAttribute('aria-expanded', String(open));
       button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      setPageInert(open);
 
       if (open) {
+        updateMenuOffset();
         document.addEventListener('keydown', handleKeydown);
+        menu.querySelector<HTMLElement>('a, button')?.focus();
       } else {
         document.removeEventListener('keydown', handleKeydown);
         if (hadFocus) button.focus();
@@ -184,12 +234,33 @@ const links: MenuLink[] = [
       setOpen(button.getAttribute('aria-expanded') !== 'true');
     });
 
+    desktopQuery.addEventListener('change', (event) => {
+      navigation.setAttribute('data-breakpoint-changing', '');
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          navigation.removeAttribute('data-breakpoint-changing');
+        });
+      });
+
+      if (event.matches) setOpen(false);
+    });
+
+    window.addEventListener('resize', () => {
+      if (navigation.hasAttribute('data-open')) updateMenuOffset();
+    });
+
     menu.querySelectorAll('a').forEach((link) => {
       link.addEventListener('click', () => setOpen(false));
     });
   };
 
   const setupNavItems = (navigation: HTMLElement) => {
+    const root = document.documentElement;
+    const syncCallbacks: Array<() => void> = [];
+
+    const isTouchMode = () => root.hasAttribute('data-touch');
+
     navigation
       .querySelectorAll<HTMLElement>('[data-nav-item]')
       .forEach((item) => {
@@ -198,9 +269,45 @@ const links: MenuLink[] = [
 
         if (!trigger) return;
 
+        const panel = item.querySelector<HTMLElement>('.menu-panel');
+        const panelId = trigger.getAttribute('aria-controls') ?? '';
+
+        const syncPointerMode = () => {
+          if (isTouchMode()) {
+            trigger.removeAttribute('aria-expanded');
+            trigger.removeAttribute('aria-controls');
+            panel?.remove();
+
+            return;
+          }
+
+          if (!trigger.hasAttribute('aria-expanded')) {
+            trigger.setAttribute('aria-expanded', 'false');
+          }
+
+          if (panelId) trigger.setAttribute('aria-controls', panelId);
+
+          if (panel && !panel.isConnected) {
+            item.append(panel);
+            setExpanded(
+              item.matches(':hover') || item.matches(':focus-within'),
+            );
+          }
+        };
+
         const setExpanded = (expanded: boolean) => {
+          if (isTouchMode()) return;
+
+          if (!desktopQuery.matches) {
+            trigger.setAttribute('aria-expanded', 'false');
+            return;
+          }
+
           trigger.setAttribute('aria-expanded', String(expanded));
         };
+
+        syncCallbacks.push(syncPointerMode);
+        syncPointerMode();
 
         item.addEventListener('mouseenter', () => setExpanded(true));
         item.addEventListener('focusin', () => setExpanded(true));
@@ -214,6 +321,15 @@ const links: MenuLink[] = [
           }
         });
 
+        desktopQuery.addEventListener('change', () => {
+          if (isTouchMode()) return;
+
+          setExpanded(
+            desktopQuery.matches &&
+              (item.matches(':hover') || item.matches(':focus-within')),
+          );
+        });
+
         const suppressHover = () => {
           if (item.matches(':hover')) {
             item.setAttribute('data-hover-suppressed', '');
@@ -223,6 +339,28 @@ const links: MenuLink[] = [
         suppressHover();
         requestAnimationFrame(() => requestAnimationFrame(suppressHover));
       });
+
+    const syncAll = () => syncCallbacks.forEach((callback) => callback());
+
+    window.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType !== 'mouse' || !root.hasAttribute('data-touch')) {
+          return;
+        }
+
+        root.removeAttribute('data-touch');
+        syncAll();
+      },
+      { passive: true },
+    );
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key !== 'Tab' || !root.hasAttribute('data-touch')) return;
+
+      root.removeAttribute('data-touch');
+      syncAll();
+    });
   };
 
   const initializeNavigation = () => {
@@ -251,14 +389,20 @@ const links: MenuLink[] = [
   [data-menu] {
     display: none;
     opacity: 0;
+    pointer-events: none;
     transition:
-      opacity 150ms ease-out,
-      display 150ms allow-discrete;
+      opacity var(--default-transition-duration) ease-out,
+      display var(--default-transition-duration) allow-discrete;
   }
 
   [data-navigation][data-open] [data-menu] {
     display: flex;
     opacity: 1;
+    pointer-events: auto;
+  }
+
+  [data-breakpoint-changing] [data-menu] {
+    transition: none;
   }
 
   @starting-style {
@@ -267,15 +411,12 @@ const links: MenuLink[] = [
     }
   }
 
-  @media (min-width: 48rem) {
+  @media (width >= 48rem) {
     [data-menu] {
       display: flex;
       opacity: 1;
+      pointer-events: auto;
       transition: none;
-    }
-
-    [data-menu-button] {
-      display: none;
     }
   }
 
@@ -309,31 +450,76 @@ const links: MenuLink[] = [
     transform: rotate(180deg);
   }
 
-  .menu-line {
+  :global([data-touch]) .menu-panel,
+  :global([data-touch]) .menu-chevron {
+    display: none;
+  }
+
+  .menu-icon :global(path) {
     transform-box: view-box;
     transform-origin: center;
-    transition: transform 200ms ease-out;
+    transition:
+      transform 200ms ease-out,
+      opacity var(--default-transition-duration) ease-out;
   }
 
-  .menu-line-top {
-    transform: translateY(-3px);
+  [data-navigation][data-open] .menu-icon :global(path:first-child) {
+    transform: rotate(45deg) translateY(7px);
   }
 
-  .menu-line-bottom {
-    transform: translateY(3px);
+  [data-navigation][data-open] .menu-icon :global(path:nth-child(2)) {
+    opacity: 0;
   }
 
-  [data-navigation][data-open] .menu-line-top {
-    transform: rotate(45deg);
+  [data-navigation][data-open] .menu-icon :global(path:last-child) {
+    transform: rotate(-45deg) translateY(-7px);
   }
 
-  [data-navigation][data-open] .menu-line-bottom {
-    transform: rotate(-45deg);
+  @media (width < 48rem) {
+    [data-navigation] {
+      position: sticky;
+      top: calc(-1 * (var(--nav-pad) + var(--bar-gap)));
+      z-index: 60;
+      margin-bottom: 2.125rem;
+      padding-top: var(--nav-pad);
+      background: var(--color-background);
+    }
+
+    [data-menu] {
+      position: fixed;
+      inset: var(--menu-top, 0) 0 0;
+      z-index: 40;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 0;
+      padding: 1.5rem 0 2rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--color-background);
+      transform: scale(0.98);
+      transform-origin: top;
+      transition:
+        opacity var(--default-transition-duration) ease-out,
+        transform var(--default-transition-duration) ease-out,
+        display var(--default-transition-duration) allow-discrete;
+    }
+
+    [data-navigation][data-open] [data-menu] {
+      transform: scale(1);
+    }
+
+    @starting-style {
+      [data-navigation][data-open] [data-menu] {
+        transform: scale(0.98);
+      }
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     [data-menu],
-    .menu-line,
+    .menu-icon :global(path),
     .menu-panel,
     .menu-chevron {
       transition: none;

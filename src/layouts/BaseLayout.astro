@@ -15,6 +15,13 @@ const { title } = Astro.props;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script is:inline>
+      document.documentElement.toggleAttribute(
+        'data-touch',
+        navigator.maxTouchPoints > 0 ||
+          window.matchMedia('(hover: none) and (pointer: coarse)').matches,
+      );
+    </script>
     <script is:inline define:vars={{ THEME_STORAGE_KEY, THEME_VALUES }}>
       (() => {
         let theme = window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -44,7 +51,7 @@ const { title } = Astro.props;
   </head>
   <body class="flex min-h-dvh flex-col overflow-x-clip antialiased bg-background text-foreground">
     <Navigation />
-    <div class="flex-1">
+    <div class="flex-1" data-page-content>
       <slot />
     </div>
     <Footer />

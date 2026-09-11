@@ -41,6 +41,11 @@ import { iconButtonClass } from '../lib/ui';
     );
   };
 
+  const syncButtons = () =>
+    document
+      .querySelectorAll<HTMLButtonElement>('[data-theme-button]')
+      .forEach(syncButton);
+
   const initializeThemeToggle = () => {
     document
       .querySelectorAll<HTMLButtonElement>('[data-theme-button]')
@@ -54,7 +59,7 @@ import { iconButtonClass } from '../lib/ui';
 
           sessionTheme = nextTheme;
           setTheme(nextTheme);
-          syncButton(button);
+          syncButtons();
         });
       });
   };
@@ -66,8 +71,6 @@ import { iconButtonClass } from '../lib/ui';
     if (sessionTheme ?? getStoredTheme()) return;
 
     applyTheme(getSystemTheme());
-    document
-      .querySelectorAll<HTMLButtonElement>('[data-theme-button]')
-      .forEach(syncButton);
+    syncButtons();
   });
 </script>
