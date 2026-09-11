@@ -1,32 +1,40 @@
 @import 'tailwindcss';
 @plugin "@tailwindcss/typography";
+@custom-variant dark {
+  &:where([data-theme='dark'], [data-theme='dark'] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme]) *) {
+      @slot;
+    }
+  }
+}
 
 @theme {
-  --color-background: #f5f7f8;
-  --color-surface: #e7ebef;
-  --color-surface-muted: #eef1f3;
-  --color-border: #d9dee3;
-  --color-foreground: #28313a;
-  --color-muted: #65717d;
-  --color-accent: #b64e2e;
-  --color-accent-secondary: #946409;
-  --color-info: #34779d;
-  --color-success: #5a772b;
-  --color-danger: #be3e50;
+  --color-background: light-dark(#f5f7f8, #272c33);
+  --color-surface: light-dark(#e7ebef, #1c2127);
+  --color-surface-muted: light-dark(#eef1f3, #22272e);
+  --color-border: light-dark(#d9dee3, #30363e);
+  --color-foreground: light-dark(#28313a, #dce1e6);
+  --color-muted: light-dark(#65717d, #929ba5);
+  --color-accent: light-dark(#b64e2e, #d58a6f);
+  --color-accent-secondary: light-dark(#946409, #c6a15a);
+  --color-info: light-dark(#34779d, #7fa2ba);
+  --color-success: light-dark(#5a772b, #94a477);
+  --color-danger: light-dark(#be3e50, #d47a7f);
+}
+
+:root {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: #272c33;
-    --color-surface: #1c2127;
-    --color-surface-muted: #22272e;
-    --color-border: #30363e;
-    --color-foreground: #dce1e6;
-    --color-muted: #929ba5;
-    --color-accent: #d58a6f;
-    --color-accent-secondary: #c6a15a;
-    --color-info: #7fa2ba;
-    --color-success: #94a477;
-    --color-danger: #d47a7f;
+  :root:not([data-theme]) {
+    color-scheme: dark;
   }
 }

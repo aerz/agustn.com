@@ -3,6 +3,7 @@ import Rss from '@lucide/astro/icons/rss';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { formatDate } from '../lib/formatDate';
 import { getPosts } from '../lib/posts';
+import { iconButtonClass } from '../lib/ui';
 
 const posts = getPosts();
 ---
@@ -17,7 +18,7 @@ const posts = getPosts();
         <a
           href="/rss.xml"
           aria-label="RSS feed"
-          class="-m-1 inline-flex p-1 text-muted transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+          class:list={[iconButtonClass, 'text-muted hover:text-foreground']}
         >
           <Rss size={16} stroke-width={1.5} aria-hidden="true" />
         </a>

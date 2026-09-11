@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Navigation from '../components/Navigation.astro';
 import Footer from '../components/Footer.astro';
+import { THEME_STORAGE_KEY, THEME_VALUES } from '../lib/theme';
 
 interface Props {
   title: string;
@@ -14,6 +15,23 @@ const { title } = Astro.props;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script is:inline define:vars={{ THEME_STORAGE_KEY, THEME_VALUES }}>
+      (() => {
+        let theme = window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark'
+          : 'light';
+
+        try {
+          const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+
+          if (THEME_VALUES.includes(storedTheme)) theme = storedTheme;
+        } catch {
+          // Fall back to the system preference when storage is unavailable.
+        }
+
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width" />
