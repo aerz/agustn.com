@@ -1,13 +1,25 @@
 ---
 import Mail from '@lucide/astro/icons/mail';
+import { textButtonClass } from '../lib/ui';
 
 const year = new Date().getFullYear();
 
-const linkClass =
-  'inline-flex p-1 text-muted transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none';
+const linkClass = `inline-flex p-1 ${textButtonClass}`;
+
+const digitColumns = Array.from({ length: 10 }, (_, column) => {
+  const exponent = 9 - column;
+
+  return {
+    cycle: 10 ** (exponent + 1),
+    digits: Array.from({ length: 11 }, (_, index) => index % 10),
+  };
+});
 ---
 
-<footer class="mx-auto mt-24 flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border pt-6 pb-10">
+<footer
+  class="mx-auto mt-24 flex w-full max-w-2xl flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-border pt-6 pb-10"
+  data-footer
+>
   <ul class="flex items-center gap-3">
     <li>
       <a
@@ -32,5 +44,271 @@ const linkClass =
       </a>
     </li>
   </ul>
-  <p class="text-xs text-muted">© {year}</p>
+  <p class="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-x-1 text-right text-xs text-muted">
+    <span
+      class="footer-terminal-context font-mono"
+      aria-hidden="true"
+      data-timestamp-context
+    >
+      $ date +%s
+    </span>
+    <button
+      type="button"
+      class={textButtonClass}
+      aria-label="Show Unix timestamp"
+      data-timestamp-button
+    >
+      <span class="footer-timestamp-window">
+        <span data-timestamp-label>{year}</span>
+        <span class="font-mono" aria-hidden="true" data-digit-display>
+          {digitColumns.map(({ cycle, digits }) => (
+            <span class="footer-digit-slot">
+              <span style={`--cycle: ${cycle}s`} data-digit-track>
+                {digits.map((digit) => (
+                  <span class="footer-digit">{digit}</span>
+                ))}
+              </span>
+            </span>
+          ))}
+        </span>
+      </span>
+    </button>
+    <span class="sr-only" aria-live="polite" data-timestamp-status></span>
+  </p>
 </footer>
+
+<script>
+  const timestampDuration = 5000;
+  const digitTransitionDuration = 160;
+
+  const getTimestamp = () => Math.floor(Date.now() / 1000).toString();
+
+  type DigitTrack = {
+    index: number;
+    period: number;
+    track: HTMLElement;
+  };
+
+  const setupTimestamp = (footer: HTMLElement) => {
+    const button = footer.querySelector<HTMLButtonElement>(
+      '[data-timestamp-button]',
+    );
+    const status = footer.querySelector<HTMLElement>('[data-timestamp-status]');
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)',
+    ).matches;
+
+    if (!button || !status) return;
+
+    let resetTimer: number | undefined;
+    let transitionFrame: number | undefined;
+    const digitTimers = new Set<number>();
+
+    const clearTimers = () => {
+      window.clearTimeout(resetTimer);
+      digitTimers.forEach((timer) => window.clearTimeout(timer));
+      digitTimers.clear();
+
+      if (transitionFrame !== undefined) {
+        window.cancelAnimationFrame(transitionFrame);
+      }
+    };
+
+    const setDigitPosition = (track: HTMLElement, index: number) => {
+      track.style.transform = `translateY(-${index}em)`;
+    };
+
+    const scheduleDigit = (
+      digit: DigitTrack,
+      activeUntil: number,
+      nextBoundary: number,
+      transitionDuration: number,
+    ) => {
+      const transitionStart = nextBoundary - transitionDuration;
+
+      if (transitionStart >= activeUntil) return;
+
+      const delay = Math.max(0, transitionStart - Date.now());
+      const timer = window.setTimeout(() => {
+        digitTimers.delete(timer);
+
+        if (!footer.hasAttribute('data-timestamp-active')) return;
+
+        digit.index += 1;
+        setDigitPosition(digit.track, digit.index);
+        scheduleDigit(
+          digit,
+          activeUntil,
+          nextBoundary + digit.period * 1000,
+          transitionDuration,
+        );
+
+        if (digit.index === 10) {
+          const reset = window.setTimeout(() => {
+            digitTimers.delete(reset);
+            digit.track.style.transition = 'none';
+            setDigitPosition(digit.track, 0);
+            void digit.track.offsetWidth;
+            digit.track.style.removeProperty('transition');
+            digit.index = 0;
+          }, transitionDuration);
+
+          digitTimers.add(reset);
+        }
+      }, delay);
+
+      digitTimers.add(timer);
+    };
+
+    const stopTimestamp = () => {
+      clearTimers();
+      footer.removeAttribute('data-timestamp-active');
+      button.setAttribute('aria-label', 'Show Unix timestamp');
+      status.textContent = 'Showing year';
+    };
+
+    const startTimestamp = () => {
+      clearTimers();
+      const now = Date.now();
+      const nowSeconds = now / 1000;
+      const activeUntil = now + timestampDuration;
+      const transitionDuration = reducedMotion ? 0 : digitTransitionDuration;
+      const digits = Array.from(
+        footer.querySelectorAll<HTMLElement>('[data-digit-track]'),
+      ).map<DigitTrack>((track) => {
+        const cycle = Number.parseFloat(
+          track.style.getPropertyValue('--cycle'),
+        );
+        const period = cycle / 10;
+        const index = Math.floor(nowSeconds / period) % 10;
+
+        track.style.transition = 'none';
+        setDigitPosition(track, index);
+
+        return { index, period, track };
+      });
+
+      footer.setAttribute('data-timestamp-active', '');
+      button.setAttribute('aria-label', 'Hide Unix timestamp');
+      status.textContent = `Showing Unix timestamp: ${getTimestamp()}`;
+
+      transitionFrame = window.requestAnimationFrame(() => {
+        digits.forEach((digit) =>
+          digit.track.style.removeProperty('transition'),
+        );
+      });
+
+      digits.forEach((digit) => {
+        const periodMs = digit.period * 1000;
+        const nextBoundary = (Math.floor(now / periodMs) + 1) * periodMs;
+
+        scheduleDigit(digit, activeUntil, nextBoundary, transitionDuration);
+      });
+
+      resetTimer = window.setTimeout(stopTimestamp, timestampDuration);
+    };
+
+    button.addEventListener('click', () => {
+      if (footer.hasAttribute('data-timestamp-active')) {
+        stopTimestamp();
+      } else {
+        startTimestamp();
+      }
+    });
+  };
+
+  const initializeFooter = () => {
+    document
+      .querySelectorAll<HTMLElement>('[data-footer]')
+      .forEach((footer) => {
+        if (footer.dataset.initialized === 'true') return;
+
+        footer.dataset.initialized = 'true';
+        setupTimestamp(footer);
+      });
+  };
+
+  initializeFooter();
+  document.addEventListener('astro:page-load', initializeFooter);
+</script>
+
+<style>
+  .footer-timestamp-window {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+
+  [data-timestamp-context],
+  [data-digit-display] {
+    display: none;
+  }
+
+  [data-footer][data-timestamp-active] [data-timestamp-context],
+  [data-footer][data-timestamp-active] [data-digit-display] {
+    display: inline-flex;
+    align-items: baseline;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    animation: footer-timestamp-enter 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .footer-terminal-context {
+    align-items: baseline;
+    margin-right: 1ch;
+    white-space: nowrap;
+  }
+
+  [data-footer][data-timestamp-active] [data-timestamp-label] {
+    display: none;
+  }
+
+  [data-timestamp-label] {
+    display: inline-block;
+  }
+
+  .footer-digit-slot {
+    display: inline-block;
+    width: 1ch;
+    height: 1em;
+    overflow: hidden;
+    vertical-align: bottom;
+  }
+
+  [data-digit-track] {
+    display: flex;
+    flex-direction: column;
+    transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .footer-digit {
+    display: block;
+    height: 1em;
+    text-align: center;
+  }
+
+  @keyframes footer-timestamp-enter {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    75% {
+      opacity: 1;
+      transform: translateY(-6%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-footer][data-timestamp-active] [data-digit-display] {
+      animation: none;
+    }
+
+    [data-digit-track] {
+      transition: none;
+    }
+  }
+</style>
