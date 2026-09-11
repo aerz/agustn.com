@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@plugin "@tailwindcss/typography";
+@plugin '@tailwindcss/typography';
 @custom-variant dark {
   &:where([data-theme='dark'], [data-theme='dark'] *) {
     @slot;
@@ -25,7 +25,19 @@
   --color-danger: light-dark(#be3e50, #d47a7f);
 }
 
+@theme static {
+  --default-transition-duration: 0.15s;
+  --ease-out-quart: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@utility page-container {
+  width: min(42rem, 100% - 2rem);
+  margin-inline: auto;
+}
+
 :root {
+  --bar-gap: 1.625rem;
+  --nav-pad: 2.5rem;
   color-scheme: light;
 }
 
