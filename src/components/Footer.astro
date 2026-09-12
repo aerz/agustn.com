@@ -4,7 +4,10 @@ import { textButtonClass } from '../lib/ui';
 
 const year = new Date().getFullYear();
 
-const linkClass = ['inline-flex p-1', textButtonClass];
+const linkClass = [
+  'inline-flex rounded-md border border-transparent p-1 hover:border-border hover:bg-surface',
+  textButtonClass,
+];
 
 const digitColumns = Array.from({ length: 10 }, (_, column) => {
   const exponent = 9 - column;

@@ -6,13 +6,18 @@ import { iconButtonClass } from '../lib/ui';
 
 <button
   type="button"
-  class:list={[iconButtonClass, 'noscript:hidden']}
+  class:list={[iconButtonClass, 'group noscript:hidden']}
   aria-label="Toggle color theme"
   data-theme-button
 >
-  <Sun class="dark:hidden" size={16} stroke-width={1.5} aria-hidden="true" />
+  <Sun
+    class="transition-transform duration-500 group-hover:rotate-15 motion-reduce:transition-none dark:hidden"
+    size={16}
+    stroke-width={1.5}
+    aria-hidden="true"
+  />
   <Moon
-    class="hidden dark:inline-block"
+    class="hidden transition-transform duration-500 group-hover:-rotate-15 motion-reduce:transition-none dark:inline-block"
     size={16}
     stroke-width={1.5}
     aria-hidden="true"
