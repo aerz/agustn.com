@@ -94,7 +94,7 @@ const links: MenuLink[] = [
                 aria-expanded={link.panel ? 'false' : undefined}
                 aria-controls={link.panel ? `menu-panel-${index}` : undefined}
                 class:list={[
-                  'inline-flex items-center gap-1 rounded-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none max-md:w-full max-md:py-3.5 md:py-1 max-md:text-lg',
+                  'inline-flex items-center gap-1 rounded-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none max-md:w-full max-md:py-3.5 max-md:text-lg md:py-1',
                   link.isActive
                     ? 'text-foreground'
                     : 'text-muted hover:text-foreground',
@@ -161,6 +161,30 @@ const links: MenuLink[] = [
   import { DESKTOP_MEDIA_QUERY } from '../lib/ui';
 
   const desktopQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
+
+  const HOVER_SUPPRESSION_STORAGE_KEY = 'nav-hover-suppression';
+
+  const takeHoverSuppression = () => {
+    try {
+      const panelId = sessionStorage.getItem(HOVER_SUPPRESSION_STORAGE_KEY);
+
+      if (panelId !== null) {
+        sessionStorage.removeItem(HOVER_SUPPRESSION_STORAGE_KEY);
+      }
+
+      return panelId;
+    } catch {
+      return null;
+    }
+  };
+
+  const storeHoverSuppression = (panelId: string) => {
+    try {
+      sessionStorage.setItem(HOVER_SUPPRESSION_STORAGE_KEY, panelId);
+    } catch {
+      // Keep navigation working when storage is unavailable.
+    }
+  };
 
   const setupMenuToggle = (
     navigation: HTMLElement,
@@ -260,6 +284,7 @@ const links: MenuLink[] = [
     const syncCallbacks: Array<() => void> = [];
 
     const isTouchMode = () => root.hasAttribute('data-touch');
+    const suppressedPanelId = takeHoverSuppression();
 
     navigation
       .querySelectorAll<HTMLElement>('[data-nav-item]')
@@ -271,6 +296,10 @@ const links: MenuLink[] = [
 
         const panel = item.querySelector<HTMLElement>('.menu-panel');
         const panelId = trigger.getAttribute('aria-controls') ?? '';
+        const hoverSuppressedOnLoad =
+          suppressedPanelId !== null && panelId === suppressedPanelId;
+        const clearHoverSuppression = () =>
+          item.removeAttribute('data-hover-suppressed');
 
         const syncPointerMode = () => {
           if (isTouchMode()) {
@@ -290,7 +319,9 @@ const links: MenuLink[] = [
           if (panel && !panel.isConnected) {
             item.append(panel);
             setExpanded(
-              item.matches(':hover') || item.matches(':focus-within'),
+              item.matches(':focus-within') ||
+                (!item.hasAttribute('data-hover-suppressed') &&
+                  item.matches(':hover')),
             );
           }
         };
@@ -309,16 +340,45 @@ const links: MenuLink[] = [
         syncCallbacks.push(syncPointerMode);
         syncPointerMode();
 
-        item.addEventListener('mouseenter', () => setExpanded(true));
+        item.addEventListener('mouseenter', () => {
+          if (!item.hasAttribute('data-hover-suppressed')) setExpanded(true);
+        });
         item.addEventListener('focusin', () => setExpanded(true));
         item.addEventListener('mouseleave', () => {
           setExpanded(false);
-          item.removeAttribute('data-hover-suppressed');
+          clearHoverSuppression();
         });
         item.addEventListener('focusout', (event) => {
           if (!item.contains(event.relatedTarget as Node | null)) {
             setExpanded(false);
           }
+        });
+
+        trigger.addEventListener('mousedown', (event) => {
+          if (
+            event.button !== 0 ||
+            isTouchMode() ||
+            !item.hasAttribute('data-hover-suppressed')
+          ) {
+            return;
+          }
+
+          event.preventDefault();
+        });
+
+        trigger.addEventListener('click', (event) => {
+          if (
+            !panelId ||
+            isTouchMode() ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          ) {
+            return;
+          }
+
+          storeHoverSuppression(panelId);
         });
 
         desktopQuery.addEventListener('change', () => {
@@ -331,13 +391,26 @@ const links: MenuLink[] = [
         });
 
         const suppressHover = () => {
-          if (item.matches(':hover')) {
+          if (hoverSuppressedOnLoad || item.matches(':hover')) {
             item.setAttribute('data-hover-suppressed', '');
           }
         };
 
         suppressHover();
         requestAnimationFrame(() => requestAnimationFrame(suppressHover));
+
+        if (hoverSuppressedOnLoad) {
+          const clearSuppressionOnMove = (event: PointerEvent) => {
+            if (item.contains(event.target as Node)) return;
+
+            clearHoverSuppression();
+            window.removeEventListener('pointermove', clearSuppressionOnMove);
+          };
+
+          window.addEventListener('pointermove', clearSuppressionOnMove, {
+            passive: true,
+          });
+        }
       });
 
     const syncAll = () => syncCallbacks.forEach((callback) => callback());
