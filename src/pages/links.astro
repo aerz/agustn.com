@@ -1,15 +1,337 @@
 ---
+import Search from '@lucide/astro/icons/search';
+import Unlink from '@lucide/astro/icons/unlink';
+import X from '@lucide/astro/icons/x';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { bookmarks, type Bookmark } from '../lib/links';
+import { rowLinkClass } from '../lib/ui';
+
+const getDomain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+
+const getSearchText = (bookmark: Bookmark) =>
+  [bookmark.title, bookmark.description, bookmark.url, ...bookmark.tags]
+    .join(' ')
+    .toLowerCase();
+
+const categories = [...new Set(bookmarks.map((bookmark) => bookmark.category))];
+
+const tags = [...new Set(bookmarks.flatMap((bookmark) => bookmark.tags))].sort(
+  (a, b) => a.localeCompare(b),
+);
+
+const groupedBookmarks = categories.map((category) => ({
+  category,
+  items: bookmarks
+    .filter((bookmark) => bookmark.category === category)
+    .sort((a, b) => getDomain(a.url).localeCompare(getDomain(b.url))),
+}));
+
+const tagButtonBaseClass = [
+  'block max-w-full cursor-pointer truncate px-2 py-1.5 text-xs transition-colors duration-200 decoration-[0.5px] underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none',
+];
+
+const tagButtonClass = [...tagButtonBaseClass, 'text-info'];
+const activeTagClass = [...tagButtonBaseClass, 'text-danger'];
+const bookmarkRowClass = [
+  rowLinkClass,
+  'block truncate px-2 py-1.5 text-sm text-foreground/75 underline decoration-border decoration-[0.5px] underline-offset-4 hover:text-foreground hover:no-underline',
+];
+const listClass = '-mx-2 space-y-0.5';
 ---
 
 <BaseLayout title="Links">
   <main class="page-container">
-    <header>
+    <header class="mb-8">
       <h1 class="text-2xl font-medium tracking-tight text-balance">Links</h1>
       <p class="mt-3 text-pretty text-muted">
         A collection of links to articles, tools, and resources worth keeping
         around.
       </p>
     </header>
+
+    <section
+      data-bookmarks
+      class="grid gap-y-8 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-x-8"
+    >
+      <aside aria-label="Filter links" class="md:sticky md:top-8 md:self-start">
+        <div class="group/search relative">
+          <Search
+            class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted transition-colors duration-200 group-hover/search:text-foreground group-focus-within/search:text-foreground motion-reduce:transition-none"
+            size={14}
+            stroke-width={1.5}
+            aria-hidden="true"
+          />
+          <input
+            type="search"
+            data-search-input
+            aria-label="Search links"
+            placeholder="Search…"
+            autocomplete="off"
+            spellcheck="false"
+            class="h-8 w-full rounded-md border border-border bg-transparent pr-8 pl-8 text-sm text-foreground shadow-2xs transition-[background-color,border-color,box-shadow] duration-200 outline-none placeholder:text-muted hover:bg-surface hover:shadow-xs focus-visible:border-accent focus-visible:bg-surface focus-visible:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:border-muted dark:focus-visible:outline-muted motion-reduce:transition-none [&::-webkit-search-cancel-button]:appearance-none"
+          />
+          <button
+            type="button"
+            data-search-clear
+            hidden
+            aria-label="Clear search"
+            class="absolute top-1/2 right-1 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+          >
+            <X size={14} stroke-width={1.5} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div
+          data-active-tags
+          hidden
+          class="-mx-2 mt-2 flex flex-wrap gap-x-1 gap-y-0.5"
+        >
+          {tags.map((tag) => (
+            <button
+              type="button"
+              data-remove-tag={tag}
+              hidden
+              aria-label={`Remove filter: ${tag}`}
+              class:list={activeTagClass}
+            >
+              -{tag}
+            </button>
+          ))}
+        </div>
+
+        <ul class="-mx-2 mt-4 flex flex-wrap gap-x-1 gap-y-0.5">
+          {tags.map((tag) => (
+            <li>
+              <button type="button" data-tag={tag} class:list={tagButtonClass}>
+                {tag}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
+
+      <div class="space-y-6">
+        {groupedBookmarks.map(({ category, items }) => (
+          <section data-group={category}>
+            <h2 class="mb-1.5 text-xs font-medium tracking-wide text-muted uppercase">
+              {category}
+            </h2>
+            <ul data-group-list class:list={listClass}>
+              {items.map((bookmark) => {
+                const domain = getDomain(bookmark.url);
+
+                return (
+                  <li
+                    data-bookmark
+                    data-category={bookmark.category}
+                    data-tags={bookmark.tags.join(' ')}
+                    data-search={getSearchText(bookmark)}
+                  >
+                    <a
+                      href={bookmark.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={bookmark.description}
+                      class:list={bookmarkRowClass}
+                    >
+                      {domain}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+
+        <ul data-flat-list hidden class:list={listClass}></ul>
+
+        <div data-empty hidden class="flex h-8 items-center gap-2 text-muted">
+          <Unlink size={16} stroke-width={1.5} aria-hidden="true" />
+          <p class="text-sm">No links found.</p>
+        </div>
+      </div>
+
+      <p class="sr-only" aria-live="polite" data-status></p>
+    </section>
   </main>
 </BaseLayout>
+
+<script>
+  const setupBookmarks = (root: HTMLElement) => {
+    const input = root.querySelector<HTMLInputElement>('[data-search-input]');
+    const activeTagsContainer =
+      root.querySelector<HTMLElement>('[data-active-tags]');
+    const flatList = root.querySelector<HTMLElement>('[data-flat-list]');
+    const emptyState = root.querySelector<HTMLElement>('[data-empty]');
+    const status = root.querySelector<HTMLElement>('[data-status]');
+    const items = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-bookmark]'),
+    );
+    const groups = Array.from(
+      root.querySelectorAll<HTMLElement>('[data-group]'),
+    );
+    const tagButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-tag]'),
+    );
+    const tagChips = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-remove-tag]'),
+    );
+    const clearButton = root.querySelector<HTMLButtonElement>(
+      '[data-search-clear]',
+    );
+
+    if (!input || !activeTagsContainer || !flatList) return;
+
+    const listsByCategory = new Map(
+      groups.map((group) => [
+        group.dataset.group ?? '',
+        group.querySelector<HTMLElement>('[data-group-list]'),
+      ]),
+    );
+
+    const activeTags = new Set<string>();
+    let query = input.value.trim().toLowerCase();
+
+    const getTags = (item: HTMLElement) =>
+      (item.dataset.tags ?? '').split(' ').filter(Boolean);
+
+    const matches = (item: HTMLElement) => {
+      const terms = query.split(' ').filter(Boolean);
+
+      if (!terms.every((term) => (item.dataset.search ?? '').includes(term))) {
+        return false;
+      }
+
+      const tags = getTags(item);
+
+      return [...activeTags].every((tag) => tags.includes(tag));
+    };
+
+    const render = () => {
+      const visible = items.filter(matches);
+      const visibleSet = new Set(visible);
+      const isFilteredByTag = activeTags.size > 0;
+
+      items.forEach((item) => {
+        item.hidden = !visibleSet.has(item);
+      });
+
+      visible.forEach((item) => {
+        const destination = isFilteredByTag
+          ? flatList
+          : listsByCategory.get(item.dataset.category ?? '');
+
+        destination?.append(item);
+      });
+
+      groups.forEach((group) => {
+        const category = group.dataset.group ?? '';
+
+        group.hidden =
+          isFilteredByTag ||
+          !visible.some((item) => item.dataset.category === category);
+      });
+
+      flatList.hidden = !isFilteredByTag;
+      activeTagsContainer.hidden = !isFilteredByTag;
+
+      if (emptyState) emptyState.hidden = visible.length > 0;
+
+      if (status) {
+        status.textContent = `${visible.length} ${
+          visible.length === 1 ? 'link' : 'links'
+        }`;
+      }
+
+      tagChips.forEach((chip) => {
+        chip.hidden = !activeTags.has(chip.dataset.removeTag ?? '');
+      });
+
+      tagButtons.forEach((button) => {
+        const tag = button.dataset.tag ?? '';
+        const listItem = button.closest('li');
+
+        if (listItem) {
+          listItem.hidden =
+            activeTags.has(tag) ||
+            !visible.some((item) => getTags(item).includes(tag));
+        }
+      });
+    };
+
+    const focusTagButton = (tag: string) => {
+      const tagButton = tagButtons.find((button) => button.dataset.tag === tag);
+
+      if (tagButton && !tagButton.closest('li')?.hidden) {
+        tagButton.focus();
+      } else {
+        input.focus();
+      }
+    };
+
+    const toggleTag = (tag: string) => {
+      if (activeTags.has(tag)) {
+        activeTags.delete(tag);
+      } else {
+        activeTags.add(tag);
+      }
+
+      render();
+
+      if (activeTags.has(tag)) {
+        tagChips.find((chip) => chip.dataset.removeTag === tag)?.focus();
+      } else {
+        focusTagButton(tag);
+      }
+    };
+
+    const syncClearButton = () => {
+      if (clearButton) clearButton.hidden = input.value.length === 0;
+    };
+
+    input.addEventListener('input', () => {
+      query = input.value.trim().toLowerCase();
+      syncClearButton();
+      render();
+    });
+
+    clearButton?.addEventListener('click', () => {
+      input.value = '';
+      query = '';
+      syncClearButton();
+      render();
+      input.focus();
+    });
+
+    tagButtons.forEach((button) => {
+      button.addEventListener('click', () =>
+        toggleTag(button.dataset.tag ?? ''),
+      );
+    });
+
+    activeTagsContainer.addEventListener('click', (event) => {
+      const chip = (event.target as HTMLElement).closest<HTMLButtonElement>(
+        '[data-remove-tag]',
+      );
+
+      if (chip) toggleTag(chip.dataset.removeTag ?? '');
+    });
+
+    syncClearButton();
+    render();
+  };
+
+  const initializeBookmarks = () => {
+    document
+      .querySelectorAll<HTMLElement>('[data-bookmarks]')
+      .forEach((root) => {
+        if (root.dataset.initialized === 'true') return;
+
+        root.dataset.initialized = 'true';
+        setupBookmarks(root);
+      });
+  };
+
+  initializeBookmarks();
+  document.addEventListener('astro:page-load', initializeBookmarks);
+</script>
