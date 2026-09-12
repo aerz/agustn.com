@@ -27,6 +27,7 @@
 
 @theme static {
   --default-transition-duration: 0.15s;
+  --motion-duration: 0.3s;
   --ease-out-quart: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -56,7 +57,7 @@
 
 @layer base {
   [data-page-content] main > * {
-    animation: reveal 0.3s var(--ease-out-quart) 50ms both;
+    animation: reveal var(--motion-duration) var(--ease-out-quart) 50ms both;
   }
 
   [data-page-content] main > :nth-child(2) {
@@ -100,4 +101,17 @@
   :root:not([data-theme]) {
     color-scheme: dark;
   }
+}
+
+[data-theme-switching],
+[data-theme-switching] *,
+[data-theme-switching] *::before,
+[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion-duration);
+  animation-timing-function: var(--ease-out-quart);
 }

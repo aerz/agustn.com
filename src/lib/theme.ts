@@ -23,7 +23,25 @@ export const getCurrentTheme = (): Theme =>
   document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 
 export const applyTheme = (theme: Theme) => {
-  document.documentElement.dataset.theme = theme;
+  const commit = () => {
+    const root = document.documentElement;
+
+    root.toggleAttribute('data-theme-switching', true);
+    root.dataset.theme = theme;
+    void root.offsetHeight;
+    root.toggleAttribute('data-theme-switching', false);
+  };
+
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)',
+  ).matches;
+
+  if (!document.startViewTransition || prefersReducedMotion) {
+    commit();
+    return;
+  }
+
+  document.startViewTransition(commit);
 };
 
 export const setTheme = (theme: Theme) => {
