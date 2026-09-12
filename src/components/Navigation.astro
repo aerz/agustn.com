@@ -494,23 +494,33 @@ const links: MenuLink[] = [
   }
 
   .menu-panel {
-    visibility: hidden;
+    display: none;
     opacity: 0;
     pointer-events: none;
     transform: translateY(-4px);
     transition:
-      visibility 0s linear 120ms,
       opacity 120ms ease-out,
-      transform 120ms ease-out;
+      transform 120ms ease-out,
+      display 120ms allow-discrete;
   }
 
-  [data-nav-item]:is(:hover:not([data-hover-suppressed]), :focus-within)
-    > .menu-panel {
-    visibility: visible;
-    opacity: 1;
-    pointer-events: auto;
-    transform: none;
-    transition-delay: 0s;
+  @media (width >= 48rem) {
+    [data-nav-item]:is(:hover:not([data-hover-suppressed]), :focus-within)
+      > .menu-panel {
+      display: block;
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    @starting-style {
+      [data-nav-item]:is(:hover:not([data-hover-suppressed]), :focus-within)
+        > .menu-panel {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+    }
   }
 
   .menu-chevron {
