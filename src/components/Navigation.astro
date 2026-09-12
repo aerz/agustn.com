@@ -64,7 +64,7 @@ const links: MenuLink[] = [
       >
         <Menu
           class="menu-icon"
-          size={22}
+          size={16}
           stroke-width={1.5}
           aria-hidden="true"
         />
@@ -94,7 +94,7 @@ const links: MenuLink[] = [
                 aria-expanded={link.panel ? 'false' : undefined}
                 aria-controls={link.panel ? `menu-panel-${index}` : undefined}
                 class:list={[
-                  'inline-flex items-center gap-1 rounded-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none max-md:w-full max-md:py-3.5 max-md:text-lg md:py-1',
+                  'inline-flex items-center gap-1 rounded-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none max-md:w-full max-md:py-3.5 md:py-1',
                   link.isActive
                     ? 'text-foreground'
                     : 'text-muted hover:text-foreground',
