@@ -1,0 +1,30 @@
+---
+import type { MarkdownHeading } from 'astro';
+import { textButtonClass } from '../lib/ui';
+
+export type TocItem = MarkdownHeading & { children: TocItem[] };
+
+interface Props {
+  items: TocItem[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<ol class:list={[className]}>
+  {items.map((item) => (
+    <li>
+      <a
+        class:list={[textButtonClass, 'block py-1 text-sm']}
+        href={`#${item.slug}`}
+        data-toc-link
+      >
+        {item.text}
+      </a>
+      {item.children.length > 0 && (
+        <Astro.self items={item.children} class="ml-3" />
+      )}
+    </li>
+  ))}
+</ol>

@@ -115,3 +115,19 @@
   animation-duration: var(--motion-duration);
   animation-timing-function: var(--ease-out-quart);
 }
+
+html {
+  scroll-padding-top: 2rem;
+}
+
+@media (width < 48rem) {
+  html {
+    scroll-padding-top: 4.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
