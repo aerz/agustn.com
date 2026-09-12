@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, fontProviders } from 'astro/config';
 import mdx from '@astrojs/mdx';
 
 import tailwindcss from '@tailwindcss/vite';
@@ -8,6 +8,27 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: 'https://agustn.com',
   integrations: [mdx()],
+
+  fonts: [
+    {
+      name: 'Geist',
+      cssVariable: '--font-geist',
+      provider: fontProviders.fontsource(),
+      weights: ['100 900'],
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['sans-serif'],
+    },
+    {
+      name: 'Geist Mono',
+      cssVariable: '--font-geist-mono',
+      provider: fontProviders.fontsource(),
+      weights: ['100 900'],
+      styles: ['normal'],
+      subsets: ['latin', 'symbols2'],
+      fallbacks: ['monospace'],
+    },
+  ],
 
   vite: {
     plugins: [tailwindcss()],

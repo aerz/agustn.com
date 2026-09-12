@@ -12,23 +12,28 @@
 }
 
 @theme {
-  --color-background: light-dark(#f5f7f8, #272c33);
-  --color-surface: light-dark(#e7ebef, #1c2127);
-  --color-surface-muted: light-dark(#eef1f3, #22272e);
-  --color-border: light-dark(#d9dee3, #30363e);
-  --color-foreground: light-dark(#28313a, #dce1e6);
-  --color-muted: light-dark(#65717d, #929ba5);
-  --color-accent: light-dark(#b64e2e, #d58a6f);
+  --color-background: light-dark(oklch(1 0 0), oklch(0.145 0 0));
+  --color-surface: light-dark(oklch(0.97 0 0), oklch(0.269 0 0));
+  --color-surface-muted: light-dark(oklch(1 0 0), oklch(0.205 0 0));
+  --color-border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
+  --color-foreground: light-dark(oklch(0.15 0 0), oklch(0.95 0 0));
+  --color-muted: light-dark(oklch(0.7 0 0), oklch(0.6 0 0));
+  --color-accent: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
   --color-accent-secondary: light-dark(#946409, #c6a15a);
   --color-info: light-dark(#34779d, #7fa2ba);
   --color-success: light-dark(#5a772b, #94a477);
-  --color-danger: light-dark(#be3e50, #d47a7f);
+  --color-danger: light-dark(oklch(0.577 0.245 27.325), oklch(0.704 0.191 22.216));
 }
 
 @theme static {
   --default-transition-duration: 0.15s;
   --motion-duration: 0.3s;
   --ease-out-quart: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
 }
 
 @utility page-container {
