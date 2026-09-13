@@ -1,0 +1,58 @@
+---
+import { formatDate } from '../lib/formatDate';
+import { getPostYear, type Post } from '../lib/posts';
+import { rowLinkClass } from '../lib/ui';
+
+interface Props {
+  post: Post;
+  dateHref?: string;
+  class?: string;
+}
+
+const { post, dateHref, class: className } = Astro.props;
+
+const focusClass =
+  'rounded-md focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent';
+---
+
+<div
+  class:list={[
+    rowLinkClass,
+    'relative grid gap-y-1 text-sm focus-within:border-border focus-within:bg-surface sm:grid-cols-[6rem_minmax(0,1fr)]',
+    className,
+  ]}
+>
+  <a
+    href={post.url}
+    aria-label={post.title}
+    class:list={['absolute inset-0', focusClass]}
+  ></a>
+
+  <div>
+    <span aria-hidden="true" class="block font-medium text-foreground">
+      {post.title}
+    </span>
+    {dateHref ? (
+      <a
+        href={dateHref}
+        class:list={[
+          'relative mt-0.5 inline-block text-muted transition-colors duration-200 hover:text-foreground motion-reduce:transition-none',
+          focusClass,
+        ]}
+      >
+        <time datetime={post.date.toISOString()}>{formatDate(post.date)}</time>
+        <span class="sr-only">— posts from {getPostYear(post)}</span>
+      </a>
+    ) : (
+      <time datetime={post.date.toISOString()} class="mt-0.5 block text-muted">
+        {formatDate(post.date)}
+      </time>
+    )}
+  </div>
+
+  {post.description && (
+    <p class="text-pretty text-foreground/75 sm:col-start-2">
+      {post.description}
+    </p>
+  )}
+</div>

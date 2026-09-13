@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPosts, groupPostsByYear, type Post } from '../../lib/posts';
+import { textButtonClass } from '../../lib/ui';
+
+interface Props {
+  posts: Post[];
+}
+
+export function getStaticPaths() {
+  return groupPostsByYear(getPosts()).map(({ year, posts }) => ({
+    params: { year: String(year) },
+    props: { posts },
+  }));
+}
+
+const { year = '' } = Astro.params;
+const { posts } = Astro.props;
+---
+
+<BaseLayout title={`Writing / ${year}`}>
+  <main class="page-container">
+    <header>
+      <h1 class="flex items-baseline gap-2 text-2xl font-medium tracking-tight text-balance">
+        <a href="/blog" class={textButtonClass}>
+          Writing
+        </a>
+        <span aria-hidden="true" class="text-muted">
+          /
+        </span>
+        <span>{year}</span>
+      </h1>
+    </header>
+
+    <ul class="-mx-2 mt-3 space-y-1">
+      {posts.map((post) => (
+        <li>
+          <PostCard post={post} class="px-2 py-2.5" />
+        </li>
+      ))}
+    </ul>
+  </main>
+</BaseLayout>
