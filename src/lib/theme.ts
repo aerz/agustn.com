@@ -44,12 +44,44 @@ export const applyTheme = (theme: Theme) => {
   document.startViewTransition(commit);
 };
 
-export const setTheme = (theme: Theme) => {
-  applyTheme(theme);
+let sessionOverride: Theme | null | undefined;
 
+const getOverride = (): Theme | null => {
+  if (sessionOverride === undefined) sessionOverride = getStoredTheme();
+
+  return sessionOverride;
+};
+
+export const hasThemeOverride = (): boolean => getOverride() !== null;
+
+const storeTheme = (theme: Theme) => {
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
     // Keep the theme applied even when it cannot be persisted.
   }
+};
+
+const clearStoredTheme = () => {
+  try {
+    localStorage.removeItem(THEME_STORAGE_KEY);
+  } catch {
+    // Nothing to clear when storage is unavailable.
+  }
+};
+
+export const toggleTheme = (): Theme => {
+  const next: Theme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+
+  if (next === getSystemTheme()) {
+    sessionOverride = null;
+    clearStoredTheme();
+  } else {
+    sessionOverride = next;
+    storeTheme(next);
+  }
+
+  applyTheme(next);
+
+  return next;
 };

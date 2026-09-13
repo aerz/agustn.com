@@ -6,7 +6,10 @@ import { iconButtonClass } from '../lib/ui';
 
 <button
   type="button"
-  class:list={[iconButtonClass, 'text-muted hover:text-foreground group noscript:hidden']}
+  class:list={[
+    iconButtonClass,
+    'text-muted hover:text-foreground group noscript:hidden',
+  ]}
   aria-label="Toggle color theme"
   data-theme-button
 >
@@ -28,14 +31,12 @@ import { iconButtonClass } from '../lib/ui';
   import {
     applyTheme,
     getCurrentTheme,
-    getStoredTheme,
     getSystemTheme,
-    setTheme,
-    type Theme,
+    hasThemeOverride,
+    toggleTheme,
   } from '../lib/theme';
 
   const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-  let sessionTheme: Theme | null = null;
 
   const syncButton = (button: HTMLButtonElement) => {
     button.setAttribute(
@@ -60,10 +61,7 @@ import { iconButtonClass } from '../lib/ui';
         button.dataset.initialized = 'true';
         syncButton(button);
         button.addEventListener('click', () => {
-          const nextTheme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
-
-          sessionTheme = nextTheme;
-          setTheme(nextTheme);
+          toggleTheme();
           syncButtons();
         });
       });
@@ -73,7 +71,7 @@ import { iconButtonClass } from '../lib/ui';
   document.addEventListener('astro:page-load', initializeThemeToggle);
 
   darkModeQuery.addEventListener('change', () => {
-    if (sessionTheme ?? getStoredTheme()) return;
+    if (hasThemeOverride()) return;
 
     applyTheme(getSystemTheme());
     syncButtons();
