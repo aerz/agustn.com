@@ -2,28 +2,34 @@
 import ChevronDown from '@lucide/astro/icons/chevron-down';
 import Menu from '@lucide/astro/icons/menu';
 import { formatDate } from '../lib/formatDate';
-import { getPosts } from '../lib/posts';
+import { getFeaturedPosts } from '../lib/posts';
 import { iconButtonClass, rowLinkClass } from '../lib/ui';
 import ThemeToggle from './ThemeToggle.astro';
 
 const normalizePath = (path: string) => path.replace(/\/+$/, '') || '/';
 const currentPath = normalizePath(Astro.url.pathname);
 
-type PanelItem = { href: string; label: string; meta?: string };
+type PanelItem = {
+  href: string;
+  label: string;
+  meta: string;
+  description?: string;
+};
 
 type MenuLink = {
   href: string;
   label: string;
   isActive: boolean;
-  panel?: { label?: string; items: PanelItem[] };
+  panel?: { items: PanelItem[] };
 };
 
-const latestPosts: PanelItem[] = getPosts()
-  .slice(0, 3)
+const featuredItems: PanelItem[] = getFeaturedPosts()
+  .filter((post) => post.description)
   .map((post) => ({
     href: post.url,
     label: post.title,
     meta: formatDate(post.date),
+    description: post.description,
   }));
 
 const links: MenuLink[] = [
@@ -36,8 +42,7 @@ const links: MenuLink[] = [
       currentPath.startsWith('/blog/') ||
       currentPath.startsWith('/posts/'),
     panel: {
-      label: 'Latest posts',
-      items: latestPosts,
+      items: featuredItems,
     },
   },
   {
@@ -117,26 +122,36 @@ const links: MenuLink[] = [
                   class="menu-panel absolute top-full left-0 z-50 w-full pt-2 max-md:hidden"
                 >
                   <div class="w-full rounded-lg border border-border bg-background p-2 shadow-lg">
-                    {link.panel.label && (
-                      <p class="px-2 pt-1 pb-1 text-xs font-medium tracking-wide text-muted uppercase">
-                        {link.panel.label}
-                      </p>
-                    )}
-                    <div class="grid grid-flow-col grid-cols-2 grid-rows-4 gap-x-6">
-                      {link.panel.items.map((item) => (
-                        <a
-                          href={item.href}
-                          class:list={[
-                            rowLinkClass,
-                            'flex items-baseline justify-between gap-3 px-2 py-1.5 text-sm text-muted hover:text-foreground',
-                          ]}
-                        >
-                          <span>{item.label}</span>
-                          {item.meta && (
-                            <span class="text-xs">{item.meta}</span>
-                          )}
-                        </a>
-                      ))}
+                    <div class="grid grid-cols-2 gap-x-6">
+                      <ul class="space-y-0.5">
+                        {link.panel.items.map((item, itemIndex) => (
+                          <li>
+                            <a
+                              href={item.href}
+                              data-featured-item={itemIndex}
+                              class:list={[
+                                rowLinkClass,
+                                'flex items-baseline justify-between gap-3 px-2 py-1.5 text-sm text-muted hover:text-foreground',
+                              ]}
+                            >
+                              <span>{item.label}</span>
+                              <span class="text-xs">{item.meta}</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <div>
+                        {link.panel.items.map((item, itemIndex) => (
+                          <p
+                            data-featured-description={itemIndex}
+                            hidden={itemIndex !== 0}
+                            class="px-2 py-1.5 text-sm text-pretty text-foreground/75"
+                          >
+                            {item.description}
+                          </p>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -279,6 +294,22 @@ const links: MenuLink[] = [
     });
   };
 
+  const getFeaturedIndex = (target: EventTarget | null) => {
+    if (!(target instanceof Element)) return null;
+
+    const featuredItem = target.closest<HTMLElement>('[data-featured-item]');
+
+    return featuredItem?.dataset.featuredItem ?? null;
+  };
+
+  const syncFeaturedDescription = (root: HTMLElement, index: string) => {
+    root
+      .querySelectorAll<HTMLElement>('[data-featured-description]')
+      .forEach((description) => {
+        description.hidden = description.dataset.featuredDescription !== index;
+      });
+  };
+
   const setupNavItems = (navigation: HTMLElement) => {
     const root = document.documentElement;
     const syncCallbacks: Array<() => void> = [];
@@ -343,10 +374,23 @@ const links: MenuLink[] = [
         item.addEventListener('mouseenter', () => {
           if (!item.hasAttribute('data-hover-suppressed')) setExpanded(true);
         });
-        item.addEventListener('focusin', () => setExpanded(true));
+
+        const syncFeatured = (event: Event) => {
+          const index = getFeaturedIndex(event.target);
+
+          if (index !== null) syncFeaturedDescription(item, index);
+        };
+
+        item.addEventListener('mouseover', syncFeatured);
+        item.addEventListener('focusin', (event) => {
+          setExpanded(true);
+          syncFeatured(event);
+        });
+
         item.addEventListener('mouseleave', () => {
           setExpanded(false);
           clearHoverSuppression();
+          syncFeaturedDescription(item, '0');
         });
         item.addEventListener('focusout', (event) => {
           if (!item.contains(event.relatedTarget as Node | null)) {
