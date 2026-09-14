@@ -11,12 +11,16 @@
       pkgs = import nixpkgs {inherit system;};
       pnpm = pkgs.pnpm_11.override {nodejs-slim = pkgs.nodejs-slim_24;};
     in {
-      default = pkgs.mkShell {
+      default = pkgs.mkShellNoCC {
         packages = [
           pkgs.nodejs_24
           pnpm
         ];
       };
     });
+
+    formatter = forEachSystem (
+      system: nixpkgs.legacyPackages.${system}.alejandra
+    );
   };
 }
