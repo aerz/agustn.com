@@ -13,8 +13,10 @@
     in {
       default = pkgs.mkShellNoCC {
         packages = [
-          pkgs.nodejs_24
           pnpm
+          pkgs.nodejs_24
+          pkgs.typescript-language-server
+          pkgs.astro-language-server
         ];
       };
     });
