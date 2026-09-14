@@ -27,17 +27,21 @@ const { title } = Astro.props;
     </script>
     <script is:inline define:vars={{ THEME_STORAGE_KEY, THEME_VALUES }}>
       (() => {
-        let theme = window.matchMedia('(prefers-color-scheme: dark)').matches
+        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
+          .matches
           ? 'dark'
           : 'light';
 
-        try {
-          const storedTheme = localStorage.getItem(THEME_STORAGE_KEY);
+        const storedTheme = (() => {
+          try {
+            return localStorage.getItem(THEME_STORAGE_KEY);
+          } catch {
+            return null;
+          }
+        })();
 
-          if (THEME_VALUES.includes(storedTheme)) theme = storedTheme;
-        } catch {
-          // Fall back to the system preference when storage is unavailable.
-        }
+        const theme =
+          THEME_VALUES.find((value) => value === storedTheme) ?? systemTheme;
 
         document.documentElement.dataset.theme = theme;
       })();

@@ -3,20 +3,19 @@ export type Theme = 'light' | 'dark';
 export const THEME_STORAGE_KEY = 'theme';
 export const THEME_VALUES: readonly Theme[] = ['light', 'dark'];
 
-const isTheme = (value: string | null): value is Theme =>
-  value === 'light' || value === 'dark';
-
 export const getSystemTheme = (): Theme =>
   window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 
-export const getStoredTheme = (): Theme | null => {
-  try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+const getStoredTheme = (): Theme | null => {
+  const storedTheme = (() => {
+    try {
+      return localStorage.getItem(THEME_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  })();
 
-    return isTheme(stored) ? stored : null;
-  } catch {
-    return null;
-  }
+  return THEME_VALUES.find((value) => value === storedTheme) ?? null;
 };
 
 export const getCurrentTheme = (): Theme =>
