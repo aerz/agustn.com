@@ -1,9 +1,9 @@
 ---
 import { Font } from 'astro:assets';
-import '../styles/global.css';
-import Navigation from '../components/Navigation.astro';
-import Footer from '../components/Footer.astro';
-import { THEME_STORAGE_KEY, THEME_VALUES } from '../lib/theme';
+import '@styles/global.css';
+import Navigation from '@components/Navigation.astro';
+import Footer from '@components/Footer.astro';
+import { THEME_STORAGE_KEY, THEME_VALUES } from '@lib/theme';
 
 interface Props {
   title: string;
@@ -52,9 +52,7 @@ const { title } = Astro.props;
       content="Full-stack developer crafting thoughtful web experiences with attention to detail. Exploring TypeScript and Go to build lasting solutions."
     />
   </head>
-  <body
-    class="flex min-h-dvh flex-col overflow-x-clip antialiased bg-background text-foreground selection:bg-accent selection:text-background"
-  >
+  <body class="flex min-h-dvh flex-col overflow-x-clip antialiased bg-background text-foreground selection:bg-accent selection:text-background">
     <Navigation />
     <div class="flex-1" data-page-content>
       <slot />

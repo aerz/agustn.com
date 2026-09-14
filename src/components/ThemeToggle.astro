@@ -1,7 +1,7 @@
 ---
 import Moon from '@lucide/astro/icons/moon';
 import Sun from '@lucide/astro/icons/sun';
-import { iconButtonClass } from '../lib/ui';
+import { iconButtonClass } from '@lib/ui';
 ---
 
 <button
@@ -34,7 +34,7 @@ import { iconButtonClass } from '../lib/ui';
     getSystemTheme,
     hasThemeOverride,
     toggleTheme,
-  } from '../lib/theme';
+  } from '@lib/theme';
 
   const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
 

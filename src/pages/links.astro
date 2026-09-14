@@ -3,8 +3,8 @@ import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Search from '@lucide/astro/icons/search';
 import Unlink from '@lucide/astro/icons/unlink';
 import X from '@lucide/astro/icons/x';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { bookmarks, type Bookmark } from '../lib/links';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { bookmarks, type Bookmark } from '@lib/links';
 
 const getDomain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 

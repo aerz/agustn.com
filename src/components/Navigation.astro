@@ -1,10 +1,10 @@
 ---
 import ChevronDown from '@lucide/astro/icons/chevron-down';
 import Menu from '@lucide/astro/icons/menu';
-import { formatDate } from '../lib/formatDate';
-import { getFeaturedPosts } from '../lib/posts';
-import { iconButtonClass, rowLinkClass } from '../lib/ui';
-import ThemeToggle from './ThemeToggle.astro';
+import { formatDate } from '@lib/formatDate';
+import { getFeaturedPosts } from '@lib/posts';
+import { iconButtonClass, rowLinkClass } from '@lib/ui';
+import ThemeToggle from '@components/ThemeToggle.astro';
 
 const normalizePath = (path: string) => path.replace(/\/+$/, '') || '/';
 const currentPath = normalizePath(Astro.url.pathname);
@@ -170,7 +170,7 @@ const links: MenuLink[] = [
 </header>
 
 <script>
-  import { DESKTOP_MEDIA_QUERY } from '../lib/ui';
+  import { DESKTOP_MEDIA_QUERY } from '@lib/ui';
 
   const desktopQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
 

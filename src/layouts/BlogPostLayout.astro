@@ -1,9 +1,9 @@
 ---
-import BaseLayout from './BaseLayout.astro';
-import TableOfContents from '../components/TableOfContents.astro';
-import { formatDate } from '../lib/formatDate';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import TableOfContents from '@components/TableOfContents.astro';
+import { formatDate } from '@lib/formatDate';
 import type { MarkdownHeading } from 'astro';
-import type { PostFrontmatter } from '../lib/posts';
+import type { PostFrontmatter } from '@lib/posts';
 
 interface Props {
   frontmatter: PostFrontmatter;

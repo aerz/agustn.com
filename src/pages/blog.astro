@@ -1,10 +1,10 @@
 ---
 import Rss from '@lucide/astro/icons/rss';
-import BaseLayout from '../layouts/BaseLayout.astro';
-import PostCard from '../components/PostCard.astro';
-import { formatDate } from '../lib/formatDate';
-import { getPosts, getPostYear } from '../lib/posts';
-import { iconButtonClass, rowLinkClass } from '../lib/ui';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import PostCard from '@components/PostCard.astro';
+import { formatDate } from '@lib/formatDate';
+import { getPosts, getPostYear } from '@lib/posts';
+import { iconButtonClass, rowLinkClass } from '@lib/ui';
 
 const posts = getPosts();
 const [latest, ...olderPosts] = posts;
