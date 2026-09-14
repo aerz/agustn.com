@@ -1,10 +1,10 @@
 ---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import Search from '@lucide/astro/icons/search';
 import Unlink from '@lucide/astro/icons/unlink';
 import X from '@lucide/astro/icons/x';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { bookmarks, type Bookmark } from '../lib/links';
-import { rowLinkClass } from '../lib/ui';
 
 const getDomain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
@@ -33,9 +33,10 @@ const tagButtonBaseClass = [
 const tagButtonClass = [...tagButtonBaseClass, 'text-info'];
 const activeTagClass = [...tagButtonBaseClass, 'text-danger'];
 const bookmarkRowClass = [
-  rowLinkClass,
-  'block truncate px-2 py-1.5 text-sm text-foreground/75 underline decoration-border decoration-[0.5px] underline-offset-4 hover:text-foreground hover:no-underline',
+  'group flex items-center gap-1 px-2 py-1.5 text-sm text-foreground/75 transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none',
 ];
+const bookmarkLabelClass =
+  'min-w-0 truncate decoration-border decoration-[0.5px] underline-offset-4 group-hover:underline';
 const listClass = '-mx-2 space-y-0.5';
 ---
 
@@ -134,7 +135,13 @@ const listClass = '-mx-2 space-y-0.5';
                       title={bookmark.description}
                       class:list={bookmarkRowClass}
                     >
-                      {domain}
+                      <span class={bookmarkLabelClass}>{domain}</span>
+                      <ArrowUpRight
+                        class="shrink-0 translate-y-px text-muted transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                        size={14}
+                        stroke-width={1.5}
+                        aria-hidden="true"
+                      />
                     </a>
                   </li>
                 );
