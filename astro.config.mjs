@@ -31,6 +31,14 @@ export default defineConfig({
   ],
 
   vite: {
+    css: {
+      lightningcss: {
+        drafts: {
+          // Enables :target-current for the native table-of-contents scroll-spy.
+          scrollNavigationControls: true,
+        },
+      },
+    },
     plugins: [tailwindcss()],
   },
 });

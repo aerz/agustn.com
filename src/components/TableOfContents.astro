@@ -174,7 +174,7 @@ const toc = headings
 
     if (tocs.length === 0) return;
 
-    // Chromium handles the active state natively with scroll-target-group.
+    // Use the native CSS scroll-spy when available; otherwise set aria-current below.
     if (CSS.supports('scroll-target-group', 'auto')) {
       tocs.forEach((toc) => {
         toc.dataset.initialized = 'true';
