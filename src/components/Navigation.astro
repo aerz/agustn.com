@@ -32,24 +32,21 @@ const featuredItems: PanelItem[] = getFeaturedPosts()
     description: post.description,
   }));
 
+const isActive = (href: string) =>
+  currentPath === href || currentPath.startsWith(`${href}/`);
+
 const links: MenuLink[] = [
-  { href: '/', label: 'Home', isActive: currentPath === '/' },
+  { href: '/', label: 'Home', isActive: isActive('/') },
+  { href: '/projects', label: 'Projects', isActive: isActive('/projects') },
   {
     href: '/blog',
     label: 'Writing',
-    isActive:
-      currentPath === '/blog' ||
-      currentPath.startsWith('/blog/') ||
-      currentPath.startsWith('/posts/'),
+    isActive: isActive('/blog') || currentPath.startsWith('/posts/'),
     panel: {
       items: featuredItems,
     },
   },
-  {
-    href: '/links',
-    label: 'Links',
-    isActive: currentPath === '/links' || currentPath.startsWith('/links/'),
-  },
+  { href: '/links', label: 'Links', isActive: isActive('/links') },
 ];
 ---
 

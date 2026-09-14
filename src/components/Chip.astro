@@ -1,0 +1,49 @@
+---
+import NextjsIcon from '../assets/logos/nextjs_icon_dark.svg';
+import NodejsIcon from '../assets/logos/nodejs.svg';
+import ReactDarkIcon from '../assets/logos/react_dark.svg';
+import ReactLightIcon from '../assets/logos/react_light.svg';
+import SwiftIcon from '../assets/logos/swift.svg';
+import TailwindIcon from '../assets/logos/tailwindcss.svg';
+import TypescriptIcon from '../assets/logos/typescript.svg';
+import type { Tech } from '../lib/projects';
+
+interface Props {
+  label: Tech;
+}
+
+const { label } = Astro.props;
+
+type Icon = typeof TypescriptIcon;
+type IconEntry = { light: Icon; dark?: Icon };
+
+const icons: Record<Tech, IconEntry> = {
+  'Next.js': { light: NextjsIcon },
+  'Node.js': { light: NodejsIcon },
+  React: { light: ReactLightIcon, dark: ReactDarkIcon },
+  Swift: { light: SwiftIcon },
+  'Tailwind CSS': { light: TailwindIcon },
+  TypeScript: { light: TypescriptIcon },
+};
+
+const { light: LightIcon, dark: DarkIcon } = icons[label];
+
+const chipClass =
+  'group inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-muted px-2 py-1 text-xs text-foreground/75';
+const iconClass =
+  'size-3.5 shrink-0 opacity-75 grayscale transition-[filter,opacity] duration-200 group-hover:opacity-100 group-hover:grayscale-0 motion-reduce:transition-none';
+---
+
+<span class={chipClass}>
+  <LightIcon
+    class:list={[iconClass, Boolean(DarkIcon) && 'dark:hidden']}
+    aria-hidden="true"
+  />
+  {DarkIcon && (
+    <DarkIcon
+      class:list={[iconClass, 'hidden dark:block']}
+      aria-hidden="true"
+    />
+  )}
+  {label}
+</span>

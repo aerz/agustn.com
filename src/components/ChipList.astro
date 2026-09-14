@@ -1,0 +1,19 @@
+---
+import Chip from './Chip.astro';
+import type { Tech } from '../lib/projects';
+
+interface Props {
+  items: Tech[];
+  class?: string;
+}
+
+const { items, class: className } = Astro.props;
+---
+
+<ul class:list={['flex flex-wrap gap-1.5', className]}>
+  {items.map((item) => (
+    <li>
+      <Chip label={item} />
+    </li>
+  ))}
+</ul>

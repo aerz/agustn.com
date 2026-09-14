@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ChipList from '../../components/ChipList.astro';
+import GithubIcon from '../../components/GithubIcon.astro';
+import { projects, type Project } from '../../lib/projects';
+import { iconButtonClass, textButtonClass } from '../../lib/ui';
+
+interface Props {
+  project: Project;
+}
+
+export function getStaticPaths() {
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+
+const sectionTitleClass =
+  'text-xs font-medium tracking-wide text-muted uppercase';
+---
+
+<BaseLayout title={`Projects / ${project.title}`}>
+  <main class="page-container">
+    <header>
+      <h1 class="flex items-baseline gap-2 text-2xl font-medium tracking-tight text-balance">
+        <a href="/projects" class={textButtonClass}>
+          Projects
+        </a>
+        <span aria-hidden="true" class="text-muted">
+          /
+        </span>
+        <span>{project.title}</span>
+      </h1>
+      <p class="mt-3 text-pretty text-muted">{project.overview}</p>
+      <a
+        href={project.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`GitHub repository for ${project.title} (opens in new tab)`}
+        class:list={[
+          iconButtonClass,
+          '-ml-1 mt-4 text-muted hover:text-foreground',
+        ]}
+      >
+        <GithubIcon />
+      </a>
+    </header>
+
+    <section class="mt-10">
+      <h2 class={sectionTitleClass}>Stack</h2>
+      <ChipList items={project.stack} class="mt-2" />
+    </section>
+  </main>
+</BaseLayout>

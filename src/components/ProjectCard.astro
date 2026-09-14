@@ -1,0 +1,28 @@
+---
+import ChipList from './ChipList.astro';
+import type { Project } from '../lib/projects';
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<li>
+  <a
+    href={`/projects/${project.slug}`}
+    aria-label={project.title}
+    class="grid min-h-24 gap-y-1.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent md:grid-cols-[12rem_minmax(0,1fr)] md:gap-x-8"
+  >
+    <h2 class="text-base font-medium tracking-tight text-balance">
+      {project.title}
+    </h2>
+    <div>
+      <p class="text-sm text-pretty text-foreground/75">
+        {project.description}
+      </p>
+      <ChipList items={project.stack} class="mt-3" />
+    </div>
+  </a>
+</li>
