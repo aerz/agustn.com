@@ -1,7 +1,7 @@
 export type PostFrontmatter = {
   title: string;
   pubDate: string | Date;
-  description?: string;
+  description: string;
   featured?: boolean;
 };
 

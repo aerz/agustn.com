@@ -7,9 +7,13 @@ import { THEME_STORAGE_KEY, THEME_VALUES } from '@lib/theme';
 
 interface Props {
   title: string;
+  description: string;
 }
 
-const { title } = Astro.props;
+const { title, description } = Astro.props;
+const siteTitle = 'Agustín Cisneros';
+const pageTitle = title === siteTitle ? title : `${title} | ${siteTitle}`;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
@@ -50,11 +54,9 @@ const { title } = Astro.props;
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
-    <title>{title}</title>
-    <meta
-      name="description"
-      content="Full-stack developer crafting thoughtful web experiences with attention to detail. Exploring TypeScript and Go to build lasting solutions."
-    />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
   </head>
   <body class="flex min-h-dvh flex-col overflow-x-clip antialiased bg-background text-foreground selection:bg-accent selection:text-background">
     <Navigation />

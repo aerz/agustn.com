@@ -22,7 +22,10 @@ const sectionTitleClass =
   'text-xs font-medium tracking-wide text-muted uppercase';
 ---
 
-<BaseLayout title={`Projects / ${project.title}`}>
+<BaseLayout
+  title={`Projects / ${project.title}`}
+  description={project.overview}
+>
   <main class="page-container">
     <header>
       <h1 class="flex items-baseline gap-2 text-2xl font-medium tracking-tight text-balance">

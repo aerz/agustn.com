@@ -8,6 +8,8 @@ import { iconButtonClass, rowLinkClass } from '@lib/ui';
 
 const posts = getPosts();
 const [latest, ...olderPosts] = posts;
+const description =
+  'Notes on software development, the web, and the small decisions behind building thoughtful products.';
 
 const rowLinkItemBaseClass =
   'py-1.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent motion-reduce:transition-none';
@@ -28,7 +30,7 @@ const postRowClass = [
 ];
 ---
 
-<BaseLayout title="Writing">
+<BaseLayout title="Writing" description={description}>
   <main class="page-container">
     <header class="flex items-center justify-between gap-4">
       <h1 class="text-2xl font-medium tracking-tight text-balance">Latest</h1>
