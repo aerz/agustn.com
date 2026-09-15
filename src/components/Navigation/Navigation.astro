@@ -4,7 +4,7 @@ import Menu from '@lucide/astro/icons/menu';
 import { formatDate } from '@lib/formatDate';
 import { getFeaturedPosts } from '@lib/posts';
 import { iconButtonClass, rowLinkClass } from '@lib/ui';
-import ThemeToggle from '@components/ThemeToggle.astro';
+import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
 
 const normalizePath = (path: string) => path.replace(/\/+$/, '') || '/';
 const currentPath = normalizePath(Astro.url.pathname);
