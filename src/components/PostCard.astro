@@ -18,7 +18,7 @@ const focusClass =
 <div
   class:list={[
     rowLinkClass,
-    'relative grid gap-y-1 text-sm focus-within:border-border focus-within:bg-surface sm:grid-cols-[6rem_minmax(0,1fr)]',
+    'relative grid grid-cols-[6rem_minmax(0,1fr)] gap-y-1 text-sm focus-within:border-border focus-within:bg-surface',
     className,
   ]}
 >
@@ -28,15 +28,18 @@ const focusClass =
     class:list={['absolute inset-0', focusClass]}
   ></a>
 
-  <div>
-    <span aria-hidden="true" class="block font-medium text-foreground">
+  <div class="contents">
+    <span
+      aria-hidden="true"
+      class="col-start-2 row-start-1 block font-medium text-foreground"
+    >
       {post.title}
     </span>
     {dateHref ? (
       <a
         href={dateHref}
         class:list={[
-          'relative mt-0.5 inline-block text-muted transition-colors duration-200 hover:text-foreground motion-reduce:transition-none',
+          'relative col-start-1 row-start-1 inline-block text-muted transition-colors duration-200 hover:text-foreground motion-reduce:transition-none',
           focusClass,
         ]}
       >
@@ -44,14 +47,17 @@ const focusClass =
         <span class="sr-only">— posts from {getPostYear(post)}</span>
       </a>
     ) : (
-      <time datetime={post.date.toISOString()} class="mt-0.5 block text-muted">
+      <time
+        datetime={post.date.toISOString()}
+        class="col-start-1 row-start-1 block text-muted"
+      >
         {formatDate(post.date)}
       </time>
     )}
   </div>
 
   {post.description && (
-    <p class="text-pretty text-foreground/75 sm:col-start-2">
+    <p class="col-span-2 row-start-2 text-pretty text-foreground/75">
       {post.description}
     </p>
   )}
