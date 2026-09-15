@@ -1,0 +1,102 @@
+---
+import { rowLinkClass } from '@lib/ui';
+
+export type PanelItem = {
+  href: string;
+  label: string;
+  meta: string;
+  description?: string;
+};
+
+interface Props {
+  id: string;
+  items: PanelItem[];
+}
+
+const { id, items } = Astro.props;
+---
+
+<div
+  id={id}
+  class="menu-panel absolute top-full left-0 z-50 w-full pt-2 max-md:hidden"
+>
+  <div class="w-full rounded-lg border border-border bg-background p-2 shadow-lg">
+    <div class="grid grid-cols-2 gap-x-6">
+      <ul class="space-y-0.5">
+        {items.map((item, itemIndex) => (
+          <li>
+            <a
+              href={item.href}
+              data-featured-item={itemIndex}
+              class:list={[
+                rowLinkClass,
+                'flex items-baseline justify-between gap-3 px-2 py-1.5 text-sm text-muted hover:text-foreground',
+              ]}
+            >
+              <span>{item.label}</span>
+              <span class="text-xs">{item.meta}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div>
+        {items.map((item, itemIndex) => (
+          <p
+            data-featured-description={itemIndex}
+            hidden={itemIndex !== 0}
+            class="px-2 py-1.5 text-sm text-pretty text-foreground/75"
+          >
+            {item.description}
+          </p>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .menu-panel {
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition:
+      opacity 120ms ease-out,
+      transform 120ms ease-out,
+      display 120ms allow-discrete;
+  }
+
+  @media (width >= 48rem) {
+    :global(
+        [data-nav-item]:is(:hover:not([data-hover-suppressed]), :focus-within)
+      )
+      > .menu-panel {
+      display: block;
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    @starting-style {
+      :global(
+          [data-nav-item]:is(:hover:not([data-hover-suppressed]), :focus-within)
+        )
+        > .menu-panel {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+    }
+  }
+
+  :global([data-touch]) .menu-panel {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-panel {
+      transition: none;
+    }
+  }
+</style>
