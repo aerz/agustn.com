@@ -1,0 +1,248 @@
+---
+import Menu from '@lucide/astro/icons/menu';
+import { iconButtonClass } from '@lib/ui';
+import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
+---
+
+<div
+  class="flex min-w-0 flex-1 items-center gap-x-4 md:self-stretch"
+  data-navigation-menu
+>
+  <button
+    type="button"
+    class:list={[iconButtonClass, 'md:hidden']}
+    aria-label="Open menu"
+    aria-controls="site-menu"
+    aria-expanded="false"
+    data-menu-button
+  >
+    <Menu class="menu-icon" size={16} stroke-width={1.5} aria-hidden="true" />
+  </button>
+
+  <nav
+    id="site-menu"
+    aria-label="Primary navigation"
+    class="min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 self-stretch"
+    data-menu
+  >
+    <div class="page-container md:contents">
+      <slot />
+
+      <div class="mt-4 md:hidden">
+        <ThemeToggle />
+      </div>
+    </div>
+  </nav>
+</div>
+
+<script>
+  import { afterTwoAnimationFrames, DESKTOP_MEDIA_QUERY } from '@lib/ui';
+
+  const desktopQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
+
+  const setup = (root: HTMLElement) => {
+    const navigation = root.closest<HTMLElement>('[data-navigation]');
+    const button = root.querySelector<HTMLButtonElement>('[data-menu-button]');
+    const menu = root.querySelector<HTMLElement>('[data-menu]');
+
+    if (!navigation || !button || !menu) return;
+
+    const bar = navigation.querySelector<HTMLElement>('[data-navigation-bar]');
+    const isOpen = () => navigation.hasAttribute('data-open');
+
+    const updateMenuOffset = () => {
+      if (!bar) return;
+
+      navigation.style.setProperty(
+        '--menu-top',
+        `${Math.round(bar.getBoundingClientRect().bottom)}px`,
+      );
+    };
+
+    const setPageInert = (inert: boolean) => {
+      document
+        .querySelectorAll<HTMLElement>('[data-page-content], [data-footer]')
+        .forEach((element) => {
+          element.toggleAttribute('inert', inert);
+        });
+    };
+
+    const handleKeydown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setOpen(false);
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+
+      const focusable = [
+        button,
+        ...Array.from(menu.querySelectorAll<HTMLElement>('a, button')).filter(
+          (element) => element.offsetParent !== null,
+        ),
+      ];
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const setOpen = (open: boolean) => {
+      if (open === isOpen()) return;
+
+      const hadFocus = menu.contains(document.activeElement);
+      navigation.toggleAttribute('data-open', open);
+      button.setAttribute('aria-expanded', String(open));
+      button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+      document.documentElement.style.overflow = open ? 'hidden' : '';
+      setPageInert(open);
+
+      if (open) {
+        updateMenuOffset();
+        document.addEventListener('keydown', handleKeydown);
+        menu.querySelector<HTMLElement>('a, button')?.focus();
+      } else {
+        document.removeEventListener('keydown', handleKeydown);
+        if (hadFocus) button.focus();
+      }
+    };
+
+    button.addEventListener('click', () => {
+      setOpen(!isOpen());
+    });
+
+    desktopQuery.addEventListener('change', (event) => {
+      navigation.setAttribute('data-breakpoint-changing', '');
+
+      afterTwoAnimationFrames(() => {
+        navigation.removeAttribute('data-breakpoint-changing');
+      });
+
+      if (event.matches) setOpen(false);
+    });
+
+    window.addEventListener('resize', () => {
+      if (isOpen()) updateMenuOffset();
+    });
+
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+  };
+
+  const initialize = () => {
+    document
+      .querySelectorAll<HTMLElement>('[data-navigation-menu]')
+      .forEach((root) => {
+        if (root.dataset.initialized === 'true') return;
+
+        root.dataset.initialized = 'true';
+        setup(root);
+      });
+  };
+
+  initialize();
+  document.addEventListener('astro:page-load', initialize);
+</script>
+
+<style>
+  [data-menu] {
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--default-transition-duration) ease-out,
+      display var(--default-transition-duration) allow-discrete;
+  }
+
+  :global([data-navigation][data-open]) [data-menu] {
+    display: flex;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  :global([data-breakpoint-changing]) [data-menu] {
+    transition: none;
+  }
+
+  @starting-style {
+    :global([data-navigation][data-open]) [data-menu] {
+      opacity: 0;
+    }
+  }
+
+  @media (width >= 48rem) {
+    [data-menu] {
+      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+      transition: none;
+    }
+  }
+
+  .menu-icon :global(path) {
+    transform-box: view-box;
+    transform-origin: center;
+    transition:
+      transform 200ms ease-out,
+      opacity var(--default-transition-duration) ease-out;
+  }
+
+  :global([data-navigation][data-open]) .menu-icon :global(path:first-child) {
+    transform: rotate(45deg) translateY(7px);
+  }
+
+  :global([data-navigation][data-open]) .menu-icon :global(path:nth-child(2)) {
+    opacity: 0;
+  }
+
+  :global([data-navigation][data-open]) .menu-icon :global(path:last-child) {
+    transform: rotate(-45deg) translateY(-7px);
+  }
+
+  @media (width < 48rem) {
+    [data-menu] {
+      position: fixed;
+      inset: var(--menu-top, 0) 0 0;
+      z-index: 40;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      justify-content: flex-start;
+      gap: 0;
+      padding: 1.5rem 0 2rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--color-background);
+      transform: scale(0.98);
+      transform-origin: top;
+      transition:
+        opacity var(--default-transition-duration) ease-out,
+        transform var(--default-transition-duration) ease-out,
+        display var(--default-transition-duration) allow-discrete;
+    }
+
+    :global([data-navigation][data-open]) [data-menu] {
+      transform: scale(1);
+    }
+
+    @starting-style {
+      :global([data-navigation][data-open]) [data-menu] {
+        transform: scale(0.98);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-menu],
+    .menu-icon :global(path) {
+      transition: none;
+    }
+  }
+</style>

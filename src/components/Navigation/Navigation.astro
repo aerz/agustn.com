@@ -1,12 +1,12 @@
 ---
-import ChevronDown from '@lucide/astro/icons/chevron-down';
-import Menu from '@lucide/astro/icons/menu';
 import { formatDate } from '@lib/formatDate';
 import { getFeaturedPosts } from '@lib/posts';
-import { iconButtonClass } from '@lib/ui';
-import FlyoutPanel, {
+import { navigationLinkClass } from '@lib/ui';
+import NavigationFlyout, {
+  type NavigationAriaCurrent,
   type PanelItem,
-} from '@components/Navigation/FlyoutPanel.astro';
+} from '@components/Navigation/NavigationFlyout.astro';
+import NavigationMenu from '@components/Navigation/NavigationMenu.astro';
 import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
 
 const normalizePath = (path: string) => path.replace(/\/+$/, '') || '/';
@@ -31,6 +31,9 @@ const featuredItems: PanelItem[] = getFeaturedPosts()
 const isActive = (href: string) =>
   currentPath === href || currentPath.startsWith(`${href}/`);
 
+const getAriaCurrent = (link: MenuLink): NavigationAriaCurrent | undefined =>
+  link.isActive ? (currentPath === link.href ? 'page' : 'location') : undefined;
+
 const links: MenuLink[] = [
   { href: '/', label: 'Home', isActive: isActive('/') },
   { href: '/projects', label: 'Projects', isActive: isActive('/projects') },
@@ -51,79 +54,35 @@ const links: MenuLink[] = [
     class="relative flex items-center justify-between gap-x-4 max-md:min-h-14 max-md:mt-(--bar-gap) md:mt-10 md:mb-12"
     data-navigation-bar
   >
-    <div class="flex min-w-0 flex-1 items-center gap-x-4 md:self-stretch">
-      <button
-        type="button"
-        class:list={[iconButtonClass, 'md:hidden']}
-        aria-label="Open menu"
-        aria-controls="site-menu"
-        aria-expanded="false"
-        data-menu-button
-      >
-        <Menu
-          class="menu-icon"
-          size={16}
-          stroke-width={1.5}
-          aria-hidden="true"
-        />
-      </button>
-
-      <nav
-        id="site-menu"
-        aria-label="Primary navigation"
-        class="min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2 self-stretch"
-        data-menu
-      >
-        <div class="page-container md:contents">
-          {links.map((link, index) => (
-            <div
-              class="flex items-center self-stretch max-md:w-full max-md:flex-col max-md:items-stretch"
-              data-nav-item
+    <NavigationMenu>
+      {links.map((link, index) =>
+        link.panel ? (
+          <NavigationFlyout
+            id={`menu-panel-${index}`}
+            href={link.href}
+            label={link.label}
+            isActive={link.isActive}
+            ariaCurrent={getAriaCurrent(link)}
+            items={link.panel.items}
+          />
+        ) : (
+          <div class="flex items-center self-stretch max-md:w-full max-md:flex-col max-md:items-stretch">
+            <a
+              href={link.href}
+              aria-current={getAriaCurrent(link)}
+              class:list={[
+                navigationLinkClass,
+                link.isActive
+                  ? 'text-foreground'
+                  : 'text-muted hover:text-foreground',
+              ]}
             >
-              <a
-                href={link.href}
-                aria-current={
-                  link.isActive
-                    ? currentPath === link.href
-                      ? 'page'
-                      : 'location'
-                    : undefined
-                }
-                aria-expanded={link.panel ? 'false' : undefined}
-                aria-controls={link.panel ? `menu-panel-${index}` : undefined}
-                class:list={[
-                  'inline-flex items-center gap-1 rounded-sm transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none max-md:w-full max-md:py-3.5 md:py-1',
-                  link.isActive
-                    ? 'text-foreground'
-                    : 'text-muted hover:text-foreground',
-                ]}
-              >
-                {link.label}
-                {link.panel && (
-                  <ChevronDown
-                    class="menu-chevron max-md:hidden"
-                    size={12}
-                    stroke-width={2.625}
-                    aria-hidden="true"
-                  />
-                )}
-              </a>
-
-              {link.panel && (
-                <FlyoutPanel
-                  id={`menu-panel-${index}`}
-                  items={link.panel.items}
-                />
-              )}
-            </div>
-          ))}
-
-          <div class="mt-4 md:hidden">
-            <ThemeToggle />
+              {link.label}
+            </a>
           </div>
-        </div>
-      </nav>
-    </div>
+        ),
+      )}
+    </NavigationMenu>
 
     <div class="hidden md:flex">
       <ThemeToggle />
@@ -131,408 +90,10 @@ const links: MenuLink[] = [
   </div>
 </header>
 
-<script>
-  import { DESKTOP_MEDIA_QUERY } from '@lib/ui';
-
-  const desktopQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
-
-  const HOVER_SUPPRESSION_STORAGE_KEY = 'nav-hover-suppression';
-
-  const takeHoverSuppression = () => {
-    try {
-      const panelId = sessionStorage.getItem(HOVER_SUPPRESSION_STORAGE_KEY);
-
-      if (panelId !== null) {
-        sessionStorage.removeItem(HOVER_SUPPRESSION_STORAGE_KEY);
-      }
-
-      return panelId;
-    } catch {
-      return null;
-    }
-  };
-
-  const storeHoverSuppression = (panelId: string) => {
-    try {
-      sessionStorage.setItem(HOVER_SUPPRESSION_STORAGE_KEY, panelId);
-    } catch {
-      // Keep navigation working when storage is unavailable.
-    }
-  };
-
-  const setupMenuToggle = (
-    navigation: HTMLElement,
-    button: HTMLButtonElement,
-    menu: HTMLElement,
-  ) => {
-    const bar = navigation.querySelector<HTMLElement>('[data-navigation-bar]');
-
-    const updateMenuOffset = () => {
-      if (!bar) return;
-
-      navigation.style.setProperty(
-        '--menu-top',
-        `${Math.round(bar.getBoundingClientRect().bottom)}px`,
-      );
-    };
-
-    const setPageInert = (inert: boolean) => {
-      document
-        .querySelectorAll<HTMLElement>('[data-page-content], [data-footer]')
-        .forEach((element) => {
-          element.toggleAttribute('inert', inert);
-        });
-    };
-
-    const handleKeydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setOpen(false);
-        return;
-      }
-
-      if (event.key !== 'Tab') return;
-
-      const focusable = [
-        button,
-        ...Array.from(menu.querySelectorAll<HTMLElement>('a, button')).filter(
-          (element) => element.offsetParent !== null,
-        ),
-      ];
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-
-    const setOpen = (open: boolean) => {
-      const hadFocus = menu.contains(document.activeElement);
-      navigation.toggleAttribute('data-open', open);
-      button.setAttribute('aria-expanded', String(open));
-      button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-      document.documentElement.style.overflow = open ? 'hidden' : '';
-      setPageInert(open);
-
-      if (open) {
-        updateMenuOffset();
-        document.addEventListener('keydown', handleKeydown);
-        menu.querySelector<HTMLElement>('a, button')?.focus();
-      } else {
-        document.removeEventListener('keydown', handleKeydown);
-        if (hadFocus) button.focus();
-      }
-    };
-
-    button.addEventListener('click', () => {
-      setOpen(button.getAttribute('aria-expanded') !== 'true');
-    });
-
-    desktopQuery.addEventListener('change', (event) => {
-      navigation.setAttribute('data-breakpoint-changing', '');
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          navigation.removeAttribute('data-breakpoint-changing');
-        });
-      });
-
-      if (event.matches) setOpen(false);
-    });
-
-    window.addEventListener('resize', () => {
-      if (navigation.hasAttribute('data-open')) updateMenuOffset();
-    });
-
-    menu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => setOpen(false));
-    });
-  };
-
-  const getFeaturedIndex = (target: EventTarget | null) => {
-    if (!(target instanceof Element)) return null;
-
-    const featuredItem = target.closest<HTMLElement>('[data-featured-item]');
-
-    return featuredItem?.dataset.featuredItem ?? null;
-  };
-
-  const syncFeaturedDescription = (root: HTMLElement, index: string) => {
-    root
-      .querySelectorAll<HTMLElement>('[data-featured-description]')
-      .forEach((description) => {
-        description.hidden = description.dataset.featuredDescription !== index;
-      });
-  };
-
-  const setupNavItems = (navigation: HTMLElement) => {
-    const root = document.documentElement;
-    const syncCallbacks: Array<() => void> = [];
-
-    const isTouchMode = () => root.hasAttribute('data-touch');
-    const suppressedPanelId = takeHoverSuppression();
-
-    navigation
-      .querySelectorAll<HTMLElement>('[data-nav-item]')
-      .forEach((item) => {
-        const trigger =
-          item.querySelector<HTMLAnchorElement>('[aria-expanded]');
-
-        if (!trigger) return;
-
-        const panel = item.querySelector<HTMLElement>('.menu-panel');
-        const panelId = trigger.getAttribute('aria-controls') ?? '';
-        const hoverSuppressedOnLoad =
-          suppressedPanelId !== null && panelId === suppressedPanelId;
-        const clearHoverSuppression = () =>
-          item.removeAttribute('data-hover-suppressed');
-
-        const syncPointerMode = () => {
-          if (isTouchMode()) {
-            trigger.removeAttribute('aria-expanded');
-            trigger.removeAttribute('aria-controls');
-            panel?.remove();
-
-            return;
-          }
-
-          if (!trigger.hasAttribute('aria-expanded')) {
-            trigger.setAttribute('aria-expanded', 'false');
-          }
-
-          if (panelId) trigger.setAttribute('aria-controls', panelId);
-
-          if (panel && !panel.isConnected) {
-            item.append(panel);
-            setExpanded(
-              item.matches(':focus-within') ||
-                (!item.hasAttribute('data-hover-suppressed') &&
-                  item.matches(':hover')),
-            );
-          }
-        };
-
-        const setExpanded = (expanded: boolean) => {
-          if (isTouchMode()) return;
-
-          if (!desktopQuery.matches) {
-            trigger.setAttribute('aria-expanded', 'false');
-            return;
-          }
-
-          trigger.setAttribute('aria-expanded', String(expanded));
-        };
-
-        syncCallbacks.push(syncPointerMode);
-        syncPointerMode();
-
-        item.addEventListener('mouseenter', () => {
-          if (!item.hasAttribute('data-hover-suppressed')) setExpanded(true);
-        });
-
-        const syncFeatured = (event: Event) => {
-          const index = getFeaturedIndex(event.target);
-
-          if (index !== null) syncFeaturedDescription(item, index);
-        };
-
-        item.addEventListener('mouseover', syncFeatured);
-        item.addEventListener('focusin', (event) => {
-          setExpanded(true);
-          syncFeatured(event);
-        });
-
-        item.addEventListener('mouseleave', () => {
-          setExpanded(false);
-          clearHoverSuppression();
-          syncFeaturedDescription(item, '0');
-        });
-        item.addEventListener('focusout', (event) => {
-          if (!item.contains(event.relatedTarget as Node | null)) {
-            setExpanded(false);
-          }
-        });
-
-        trigger.addEventListener('mousedown', (event) => {
-          if (
-            event.button !== 0 ||
-            isTouchMode() ||
-            !item.hasAttribute('data-hover-suppressed')
-          ) {
-            return;
-          }
-
-          event.preventDefault();
-        });
-
-        trigger.addEventListener('click', (event) => {
-          if (
-            !panelId ||
-            isTouchMode() ||
-            event.metaKey ||
-            event.ctrlKey ||
-            event.shiftKey ||
-            event.altKey
-          ) {
-            return;
-          }
-
-          storeHoverSuppression(panelId);
-        });
-
-        desktopQuery.addEventListener('change', () => {
-          if (isTouchMode()) return;
-
-          setExpanded(
-            desktopQuery.matches &&
-              (item.matches(':hover') || item.matches(':focus-within')),
-          );
-        });
-
-        const suppressHover = () => {
-          if (hoverSuppressedOnLoad || item.matches(':hover')) {
-            item.setAttribute('data-hover-suppressed', '');
-          }
-        };
-
-        suppressHover();
-        requestAnimationFrame(() => requestAnimationFrame(suppressHover));
-
-        if (hoverSuppressedOnLoad) {
-          const clearSuppressionOnMove = (event: PointerEvent) => {
-            if (item.contains(event.target as Node)) return;
-
-            clearHoverSuppression();
-            window.removeEventListener('pointermove', clearSuppressionOnMove);
-          };
-
-          window.addEventListener('pointermove', clearSuppressionOnMove, {
-            passive: true,
-          });
-        }
-      });
-
-    const syncAll = () => syncCallbacks.forEach((callback) => callback());
-
-    window.addEventListener(
-      'pointermove',
-      (event) => {
-        if (event.pointerType !== 'mouse' || !root.hasAttribute('data-touch')) {
-          return;
-        }
-
-        root.removeAttribute('data-touch');
-        syncAll();
-      },
-      { passive: true },
-    );
-
-    window.addEventListener('keydown', (event) => {
-      if (event.key !== 'Tab' || !root.hasAttribute('data-touch')) return;
-
-      root.removeAttribute('data-touch');
-      syncAll();
-    });
-  };
-
-  const initializeNavigation = () => {
-    document
-      .querySelectorAll<HTMLElement>('[data-navigation]')
-      .forEach((navigation) => {
-        if (navigation.dataset.initialized === 'true') return;
-
-        const button =
-          navigation.querySelector<HTMLButtonElement>('[data-menu-button]');
-        const menu = navigation.querySelector<HTMLElement>('[data-menu]');
-
-        if (!button || !menu) return;
-
-        navigation.dataset.initialized = 'true';
-        setupMenuToggle(navigation, button, menu);
-        setupNavItems(navigation);
-      });
-  };
-
-  initializeNavigation();
-  document.addEventListener('astro:page-load', initializeNavigation);
-</script>
-
 <style>
   [data-navigation] {
     --bar-gap: 1.625rem;
     --nav-pad: 2.5rem;
-  }
-
-  [data-menu] {
-    display: none;
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      opacity var(--default-transition-duration) ease-out,
-      display var(--default-transition-duration) allow-discrete;
-  }
-
-  [data-navigation][data-open] [data-menu] {
-    display: flex;
-    opacity: 1;
-    pointer-events: auto;
-  }
-
-  [data-breakpoint-changing] [data-menu] {
-    transition: none;
-  }
-
-  @starting-style {
-    [data-navigation][data-open] [data-menu] {
-      opacity: 0;
-    }
-  }
-
-  @media (width >= 48rem) {
-    [data-menu] {
-      display: flex;
-      opacity: 1;
-      pointer-events: auto;
-      transition: none;
-    }
-  }
-
-  .menu-chevron {
-    transition: transform 200ms ease-out;
-  }
-
-  [data-nav-item]:is(:hover:not([data-hover-suppressed]), :focus-within)
-    > a
-    .menu-chevron {
-    transform: rotate(180deg);
-  }
-
-  :global([data-touch]) .menu-chevron {
-    display: none;
-  }
-
-  .menu-icon :global(path) {
-    transform-box: view-box;
-    transform-origin: center;
-    transition:
-      transform 200ms ease-out,
-      opacity var(--default-transition-duration) ease-out;
-  }
-
-  [data-navigation][data-open] .menu-icon :global(path:first-child) {
-    transform: rotate(45deg) translateY(7px);
-  }
-
-  [data-navigation][data-open] .menu-icon :global(path:nth-child(2)) {
-    opacity: 0;
-  }
-
-  [data-navigation][data-open] .menu-icon :global(path:last-child) {
-    transform: rotate(-45deg) translateY(-7px);
   }
 
   @media (width < 48rem) {
@@ -543,45 +104,6 @@ const links: MenuLink[] = [
       margin-bottom: 2.125rem;
       padding-top: var(--nav-pad);
       background: var(--color-background);
-    }
-
-    [data-menu] {
-      position: fixed;
-      inset: var(--menu-top, 0) 0 0;
-      z-index: 40;
-      flex-direction: column;
-      flex-wrap: nowrap;
-      align-items: stretch;
-      justify-content: flex-start;
-      gap: 0;
-      padding: 1.5rem 0 2rem;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      background: var(--color-background);
-      transform: scale(0.98);
-      transform-origin: top;
-      transition:
-        opacity var(--default-transition-duration) ease-out,
-        transform var(--default-transition-duration) ease-out,
-        display var(--default-transition-duration) allow-discrete;
-    }
-
-    [data-navigation][data-open] [data-menu] {
-      transform: scale(1);
-    }
-
-    @starting-style {
-      [data-navigation][data-open] [data-menu] {
-        transform: scale(0.98);
-      }
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    [data-menu],
-    .menu-icon :global(path),
-    .menu-chevron {
-      transition: none;
     }
   }
 </style>

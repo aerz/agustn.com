@@ -1,0 +1,385 @@
+---
+import ChevronDown from '@lucide/astro/icons/chevron-down';
+import { navigationLinkClass, rowLinkClass } from '@lib/ui';
+
+export type PanelItem = {
+  href: string;
+  label: string;
+  meta: string;
+  description?: string;
+};
+
+export type NavigationAriaCurrent = 'page' | 'location';
+
+interface Props {
+  id: string;
+  href: string;
+  label: string;
+  isActive: boolean;
+  ariaCurrent?: NavigationAriaCurrent;
+  items: PanelItem[];
+}
+
+const { id, href, label, isActive, ariaCurrent, items } = Astro.props;
+---
+
+<div
+  class="flex items-center self-stretch max-md:w-full max-md:flex-col max-md:items-stretch"
+  data-navigation-flyout
+>
+  <a
+    href={href}
+    aria-current={ariaCurrent}
+    aria-expanded="false"
+    aria-controls={id}
+    class:list={[
+      navigationLinkClass,
+      isActive ? 'text-foreground' : 'text-muted hover:text-foreground',
+    ]}
+    data-flyout-trigger
+  >
+    {label}
+    <ChevronDown
+      class="menu-chevron max-md:hidden"
+      size={12}
+      stroke-width={2.625}
+      aria-hidden="true"
+    />
+  </a>
+
+  <div
+    id={id}
+    class="menu-panel absolute top-full left-0 z-50 w-full pt-2 max-md:hidden"
+    data-flyout-panel
+  >
+    <div class="w-full rounded-lg border border-border bg-background p-2 shadow-lg">
+      <div class="grid grid-cols-2 gap-x-6">
+        <ul class="space-y-0.5">
+          {items.map((item, itemIndex) => (
+            <li>
+              <a
+                href={item.href}
+                data-featured-item={itemIndex}
+                class:list={[
+                  rowLinkClass,
+                  'flex items-baseline justify-between gap-3 px-2 py-1.5 text-sm text-muted hover:text-foreground',
+                ]}
+              >
+                <span>{item.label}</span>
+                <span class="text-xs">{item.meta}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div>
+          {items.map((item, itemIndex) => (
+            <p
+              data-featured-description={itemIndex}
+              hidden={itemIndex !== 0}
+              class="px-2 py-1.5 text-sm text-pretty text-foreground/75"
+            >
+              {item.description}
+            </p>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { afterTwoAnimationFrames, DESKTOP_MEDIA_QUERY } from '@lib/ui';
+
+  const desktopQuery = window.matchMedia(DESKTOP_MEDIA_QUERY);
+  const HOVER_SUPPRESSION_STORAGE_KEY = 'nav-hover-suppression';
+
+  const takeHoverSuppression = () => {
+    try {
+      const panelId = sessionStorage.getItem(HOVER_SUPPRESSION_STORAGE_KEY);
+
+      if (panelId !== null) {
+        sessionStorage.removeItem(HOVER_SUPPRESSION_STORAGE_KEY);
+      }
+
+      return panelId;
+    } catch {
+      return null;
+    }
+  };
+
+  const storeHoverSuppression = (panelId: string) => {
+    try {
+      sessionStorage.setItem(HOVER_SUPPRESSION_STORAGE_KEY, panelId);
+    } catch {
+      // Keep navigation working when storage is unavailable.
+    }
+  };
+
+  const getItemIndex = (target: EventTarget | null) => {
+    if (!(target instanceof Element)) return null;
+
+    const item = target.closest<HTMLElement>('[data-featured-item]');
+
+    return item?.dataset.featuredItem ?? null;
+  };
+
+  const syncDescription = (flyout: HTMLElement, index: string) => {
+    flyout
+      .querySelectorAll<HTMLElement>('[data-featured-description]')
+      .forEach((description) => {
+        description.hidden = description.dataset.featuredDescription !== index;
+      });
+  };
+
+  const setup = (flyouts: HTMLElement[]) => {
+    const documentRoot = document.documentElement;
+    const pointerModeSyncs: Array<() => void> = [];
+
+    const isTouchMode = () => documentRoot.hasAttribute('data-touch');
+    const suppressedPanelId = takeHoverSuppression();
+
+    flyouts.forEach((flyout) => {
+      const trigger = flyout.querySelector<HTMLAnchorElement>(
+        '[data-flyout-trigger]',
+      );
+      const panel = flyout.querySelector<HTMLElement>('[data-flyout-panel]');
+
+      if (!trigger || !panel) return;
+
+      const panelId = trigger.getAttribute('aria-controls') ?? '';
+      const initiallySuppressed =
+        suppressedPanelId !== null && panelId === suppressedPanelId;
+      const isSuppressed = () => flyout.hasAttribute('data-hover-suppressed');
+      const shouldExpand = () =>
+        flyout.matches(':focus-within') ||
+        (!isSuppressed() && flyout.matches(':hover'));
+      const clearSuppression = () =>
+        flyout.removeAttribute('data-hover-suppressed');
+
+      const setExpanded = (expanded: boolean) => {
+        if (isTouchMode()) return;
+
+        if (!desktopQuery.matches) {
+          trigger.setAttribute('aria-expanded', 'false');
+          return;
+        }
+
+        trigger.setAttribute('aria-expanded', String(expanded));
+      };
+
+      const syncPointerMode = () => {
+        if (isTouchMode()) {
+          trigger.removeAttribute('aria-expanded');
+          trigger.removeAttribute('aria-controls');
+          panel.remove();
+
+          return;
+        }
+
+        if (!trigger.hasAttribute('aria-expanded')) {
+          trigger.setAttribute('aria-expanded', 'false');
+        }
+
+        if (panelId) trigger.setAttribute('aria-controls', panelId);
+
+        if (!panel.isConnected) {
+          flyout.append(panel);
+          setExpanded(shouldExpand());
+        }
+      };
+
+      pointerModeSyncs.push(syncPointerMode);
+      syncPointerMode();
+
+      flyout.addEventListener('mouseenter', () => {
+        setExpanded(shouldExpand());
+      });
+
+      const syncDescriptionFromEvent = (event: Event) => {
+        const index = getItemIndex(event.target);
+
+        if (index !== null) syncDescription(flyout, index);
+      };
+
+      flyout.addEventListener('mouseover', syncDescriptionFromEvent);
+      flyout.addEventListener('focusin', (event) => {
+        setExpanded(true);
+        syncDescriptionFromEvent(event);
+      });
+
+      flyout.addEventListener('mouseleave', () => {
+        setExpanded(false);
+        clearSuppression();
+        syncDescription(flyout, '0');
+      });
+      flyout.addEventListener('focusout', (event) => {
+        if (!flyout.contains(event.relatedTarget as Node | null)) {
+          setExpanded(false);
+        }
+      });
+
+      trigger.addEventListener('mousedown', (event) => {
+        if (event.button !== 0 || isTouchMode() || !isSuppressed()) {
+          return;
+        }
+
+        event.preventDefault();
+      });
+
+      trigger.addEventListener('click', (event) => {
+        if (
+          !panelId ||
+          isTouchMode() ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        ) {
+          return;
+        }
+
+        storeHoverSuppression(panelId);
+      });
+
+      desktopQuery.addEventListener('change', () => {
+        if (isTouchMode()) return;
+
+        setExpanded(shouldExpand());
+      });
+
+      const suppressHover = () => {
+        if (initiallySuppressed || flyout.matches(':hover')) {
+          flyout.setAttribute('data-hover-suppressed', '');
+        }
+      };
+
+      suppressHover();
+      afterTwoAnimationFrames(suppressHover);
+
+      if (initiallySuppressed) {
+        const clearSuppressionOnMove = (event: PointerEvent) => {
+          if (flyout.contains(event.target as Node)) return;
+
+          clearSuppression();
+          window.removeEventListener('pointermove', clearSuppressionOnMove);
+        };
+
+        window.addEventListener('pointermove', clearSuppressionOnMove, {
+          passive: true,
+        });
+      }
+    });
+
+    const syncPointerModes = () =>
+      pointerModeSyncs.forEach((syncPointerMode) => syncPointerMode());
+
+    function removeTouchModeListeners() {
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('keydown', handleTouchModeKeydown);
+    }
+
+    function leaveTouchMode() {
+      removeTouchModeListeners();
+
+      if (!isTouchMode()) return;
+
+      documentRoot.removeAttribute('data-touch');
+      syncPointerModes();
+    }
+
+    function handlePointerMove(event: PointerEvent) {
+      if (event.pointerType === 'mouse') leaveTouchMode();
+    }
+
+    function handleTouchModeKeydown(event: KeyboardEvent) {
+      if (event.key === 'Tab') leaveTouchMode();
+    }
+
+    if (isTouchMode()) {
+      window.addEventListener('pointermove', handlePointerMove, {
+        passive: true,
+      });
+      window.addEventListener('keydown', handleTouchModeKeydown);
+    }
+  };
+
+  const initialize = () => {
+    const flyouts = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-navigation-flyout]'),
+    ).filter((flyout) => flyout.dataset.initialized !== 'true');
+
+    if (flyouts.length === 0) return;
+
+    flyouts.forEach((flyout) => {
+      flyout.dataset.initialized = 'true';
+    });
+    setup(flyouts);
+  };
+
+  initialize();
+  document.addEventListener('astro:page-load', initialize);
+</script>
+
+<style>
+  .menu-panel {
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-4px);
+    transition:
+      opacity 120ms ease-out,
+      transform 120ms ease-out,
+      display 120ms allow-discrete;
+  }
+
+  .menu-chevron {
+    transition: transform 200ms ease-out;
+  }
+
+  [data-navigation-flyout]:is(
+      :hover:not([data-hover-suppressed]),
+      :focus-within
+    )
+    > a
+    .menu-chevron {
+    transform: rotate(180deg);
+  }
+
+  @media (width >= 48rem) {
+    [data-navigation-flyout]:is(
+        :hover:not([data-hover-suppressed]),
+        :focus-within
+      )
+      > .menu-panel {
+      display: block;
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      transition-delay: 0s;
+    }
+
+    @starting-style {
+      [data-navigation-flyout]:is(
+          :hover:not([data-hover-suppressed]),
+          :focus-within
+        )
+        > .menu-panel {
+        opacity: 0;
+        transform: translateY(-4px);
+      }
+    }
+  }
+
+  :global([data-touch]) .menu-chevron,
+  :global([data-touch]) .menu-panel {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu-panel,
+    .menu-chevron {
+      transition: none;
+    }
+  }
+</style>

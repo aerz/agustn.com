@@ -52,7 +52,7 @@ import { iconButtonClass } from '@lib/ui';
       .querySelectorAll<HTMLButtonElement>('[data-theme-button]')
       .forEach(syncButton);
 
-  const initializeThemeToggle = () => {
+  const initialize = () => {
     document
       .querySelectorAll<HTMLButtonElement>('[data-theme-button]')
       .forEach((button) => {
@@ -67,8 +67,8 @@ import { iconButtonClass } from '@lib/ui';
       });
   };
 
-  initializeThemeToggle();
-  document.addEventListener('astro:page-load', initializeThemeToggle);
+  initialize();
+  document.addEventListener('astro:page-load', initialize);
 
   darkModeQuery.addEventListener('change', () => {
     if (hasThemeOverride()) return;
