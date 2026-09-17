@@ -1,6 +1,4 @@
 ---
-import { navigationLinkClass } from '@lib/ui';
-
 interface Props {
   currentPath: string;
   href: string;
@@ -21,7 +19,7 @@ const ariaCurrent =
     href={href}
     aria-current={ariaCurrent}
     class:list={[
-      navigationLinkClass,
+      'nav-link',
       ariaCurrent ? 'text-foreground' : 'text-muted hover:text-foreground',
     ]}
   >

@@ -1,7 +1,6 @@
 ---
 import { formatDate } from '@lib/formatDate';
 import { getPostYear, type Post } from '@lib/posts';
-import { rowLinkClass } from '@lib/ui';
 
 interface Props {
   post: Post;
@@ -17,8 +16,7 @@ const focusClass =
 
 <div
   class:list={[
-    rowLinkClass,
-    'relative grid grid-cols-[6rem_minmax(0,1fr)] gap-y-1 text-sm focus-within:border-border focus-within:bg-surface',
+    'row-link relative grid grid-cols-[6rem_minmax(0,1fr)] gap-y-1 text-sm focus-within:border-border focus-within:bg-surface',
     className,
   ]}
 >

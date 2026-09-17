@@ -1,6 +1,5 @@
 ---
 import Menu from '@lucide/astro/icons/menu';
-import { iconButtonClass } from '@lib/ui';
 import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
 ---
 
@@ -10,7 +9,7 @@ import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
 >
   <button
     type="button"
-    class:list={[iconButtonClass, 'md:hidden']}
+    class="icon-button md:hidden"
     aria-label="Open menu"
     aria-controls="site-menu"
     aria-expanded="false"

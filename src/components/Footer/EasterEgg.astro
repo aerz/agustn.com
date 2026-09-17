@@ -1,6 +1,4 @@
 ---
-import { textButtonClass } from '@lib/ui';
-
 const year = new Date().getFullYear();
 
 const digitColumns = Array.from({ length: 10 }, (_, index) => ({
@@ -19,7 +17,7 @@ const digitColumns = Array.from({ length: 10 }, (_, index) => ({
   </span>
   <button
     type="button"
-    class={textButtonClass}
+    class="text-button"
     aria-label="Show Unix timestamp"
     data-timestamp-button
   >

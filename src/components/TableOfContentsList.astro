@@ -1,6 +1,5 @@
 ---
 import type { MarkdownHeading } from 'astro';
-import { textButtonClass } from '@lib/ui';
 
 export type TocItem = MarkdownHeading & { children: TocItem[] };
 
@@ -15,11 +14,7 @@ const { items, class: className } = Astro.props;
 <ol class={className}>
   {items.map(({ children, slug, text }) => (
     <li>
-      <a
-        class:list={[textButtonClass, 'block py-1 text-sm']}
-        href={`#${slug}`}
-        data-toc-link
-      >
+      <a class="text-button block py-1 text-sm" href={`#${slug}`} data-toc-link>
         {text}
       </a>
       {children.length > 0 && <Astro.self items={children} class="ml-3" />}

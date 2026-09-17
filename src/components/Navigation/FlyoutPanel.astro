@@ -1,6 +1,5 @@
 ---
 import ChevronDown from '@lucide/astro/icons/chevron-down';
-import { navigationLinkClass, rowLinkClass } from '@lib/ui';
 
 export type PanelItem = {
   href: string;
@@ -32,7 +31,7 @@ const { id, href, label, ariaCurrent, items } = Astro.props;
     aria-expanded="false"
     aria-controls={id}
     class:list={[
-      navigationLinkClass,
+      'nav-link',
       ariaCurrent ? 'text-foreground' : 'text-muted hover:text-foreground',
     ]}
     data-flyout-trigger
@@ -60,7 +59,7 @@ const { id, href, label, ariaCurrent, items } = Astro.props;
                 href={item.href}
                 data-featured-item={itemIndex}
                 class:list={[
-                  rowLinkClass,
+                  'row-link',
                   'flex items-baseline justify-between gap-3 px-2 py-1.5 text-sm text-muted hover:text-foreground',
                 ]}
               >
