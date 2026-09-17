@@ -15,7 +15,7 @@ const { headings, variant = 'rail' } = Astro.props;
 const minDepth = 2;
 const maxDepth = 3;
 
-const toc = headings
+const items = headings
   .filter(({ depth }) => depth >= minDepth && depth <= maxDepth)
   .reduce<TocItem[]>((items, heading) => {
     const item: TocItem = { ...heading, children: [] };
@@ -31,31 +31,36 @@ const toc = headings
   }, []);
 ---
 
-{toc.length > 0 &&
+{items.length > 0 &&
   (variant === 'rail' ? (
     <aside
-      class="toc toc-rail hidden xl:col-start-3 xl:row-start-1 xl:block xl:justify-self-start"
+      class="toc-rail sticky top-16 hidden self-start xl:col-start-3 xl:row-start-1 xl:block xl:justify-self-start"
       data-toc
     >
       <nav aria-label="Table of contents">
         <p class="text-xs font-medium tracking-wide text-muted uppercase">
           Contents
         </p>
-        <TableOfContentsList items={toc} class="mt-3 space-y-0.5" />
+        <TableOfContentsList items={items} class="mt-3 space-y-0.5" />
         <hr class="mt-5 border-border" />
         <a
-          class="toc-top mt-2 inline-flex items-center gap-1 text-xs font-medium tracking-wide text-muted uppercase focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          class="toc-top invisible pointer-events-none mt-2 inline-flex items-center gap-1 text-xs font-medium tracking-wide text-muted uppercase opacity-0 transition-opacity duration-150 ease-out focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
           href="#post-top"
-          data-toc-top
         >
           top
           <ArrowUp size={12} stroke-width={2.25} aria-hidden="true" />
         </a>
       </nav>
+      <span
+        aria-hidden="true"
+        class="toc-marker pointer-events-none absolute flex items-center text-base leading-none text-accent opacity-0"
+      >
+        ・
+      </span>
     </aside>
   ) : (
     <details
-      class="toc toc-inline group mb-8 rounded-md border border-border bg-surface xl:hidden"
+      class="toc-inline group mb-8 rounded-md border border-border bg-surface xl:hidden"
       data-toc
     >
       <summary class="flex cursor-pointer list-none items-center justify-between gap-3 border-border px-3 py-2.5 text-xs font-medium tracking-wide text-muted uppercase transition-colors duration-200 select-none group-open:border-b hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none [&::-webkit-details-marker]:hidden">
@@ -71,20 +76,15 @@ const toc = headings
         aria-label="Table of contents"
         class="rounded-b-[5px] bg-background p-3"
       >
-        <TableOfContentsList items={toc} class="space-y-0.5" />
+        <TableOfContentsList items={items} class="space-y-0.5" />
       </nav>
     </details>
   ))}
 
 <style>
-  .toc {
+  /* Native scroll-spy; JavaScript mirrors its active link with aria-current. */
+  [data-toc] {
     scroll-target-group: auto;
-  }
-
-  .toc-rail {
-    position: sticky;
-    top: 4rem;
-    align-self: start;
   }
 
   .toc-inline {
@@ -106,111 +106,90 @@ const toc = headings
     block-size: auto;
   }
 
-  .toc :global(a:not([data-toc-top]):is(:target-current, [aria-current])) {
-    color: var(--color-accent);
+  @supports (scroll-target-group: auto) {
+    [data-toc] :global([data-toc-link]:target-current) {
+      color: var(--color-accent);
+    }
+
+    [data-toc]:has([data-toc-link]:target-current) .toc-top {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
   }
 
-  .toc-top {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    transition: opacity var(--default-transition-duration) ease-out;
-  }
+  @supports not (scroll-target-group: auto) {
+    [data-toc] :global([data-toc-link][aria-current='location']) {
+      color: var(--color-accent);
+    }
 
-  .toc:has(a:not([data-toc-top]):is(:target-current, [aria-current])) .toc-top {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
+    [data-toc]:has([data-toc-link][aria-current='location']) .toc-top {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
   }
 
   @supports ((scroll-target-group: auto) and (position-anchor: --toc-active)) {
     .toc-rail :global(nav > ol > li:first-of-type > a),
-    .toc-rail
-      :global(a:not([data-toc-top]):is(:target-current, [aria-current])) {
+    .toc-rail :global([data-toc-link]:target-current) {
       anchor-name: --toc-active;
     }
 
-    .toc-rail::after {
-      content: '・';
-      position: absolute;
+    .toc-marker {
       position-anchor: --toc-active;
       top: anchor(top);
       left: anchor(left);
       height: anchor-size(height);
       translate: -100% 0;
-      display: flex;
-      align-items: center;
-      color: var(--color-accent);
-      font-size: 1rem;
-      line-height: 1;
-      opacity: 0;
       transition:
         top var(--motion-duration) var(--ease-out-quart),
         left var(--motion-duration) var(--ease-out-quart),
         opacity var(--motion-duration) var(--ease-out-quart);
     }
 
-    .toc-rail:has(
-        a:not([data-toc-top]):is(:target-current, [aria-current])
-      )::after {
+    .toc-rail:has([data-toc-link]:target-current) .toc-marker {
       opacity: 1;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .toc-top,
     .toc-inline::details-content,
-    .toc-rail::after {
+    .toc-marker {
       transition: none;
     }
   }
 </style>
 
 <script>
-  const initializeTableOfContents = () => {
-    const tocs = Array.from(
-      document.querySelectorAll<HTMLElement>('[data-toc]'),
-    ).filter((toc) => toc.dataset.initialized !== 'true');
+  const getTargetId = (link: HTMLAnchorElement) =>
+    decodeURIComponent(link.hash.slice(1));
 
-    if (tocs.length === 0) return;
-
-    // Use the native CSS scroll-spy when available; otherwise set aria-current below.
-    if (CSS.supports('scroll-target-group', 'auto')) {
-      tocs.forEach((toc) => {
-        toc.dataset.initialized = 'true';
-      });
-      return;
-    }
-
-    const slugOf = (link: HTMLAnchorElement) =>
-      decodeURIComponent(link.hash.slice(1));
-
-    const links = tocs.flatMap((toc) =>
-      Array.from(toc.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')),
+  const setup = (roots: HTMLElement[]) => {
+    const targets = roots.flatMap((root) =>
+      Array.from(
+        root.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'),
+      ).map((link) => ({ id: getTargetId(link), link })),
     );
     const headings = [
       ...new Set(
-        links
-          .map((link) => document.getElementById(slugOf(link)))
+        targets
+          .map(({ id }) => document.getElementById(id))
           .filter((heading): heading is HTMLElement => heading !== null),
       ),
     ];
 
     if (headings.length === 0) return;
 
-    tocs.forEach((toc) => {
-      toc.dataset.initialized = 'true';
-    });
-
     let activeId: string | undefined;
 
-    const setActiveHeading = (id: string) => {
+    const setActive = (id?: string) => {
       if (id === activeId) return;
 
       activeId = id;
 
-      links.forEach((link) => {
-        if (slugOf(link) === id) {
+      targets.forEach(({ id: targetId, link }) => {
+        if (targetId === id) {
           link.setAttribute('aria-current', 'location');
         } else {
           link.removeAttribute('aria-current');
@@ -225,13 +204,25 @@ const toc = headings
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const heading = entries
+        const activeHeading = entries
           .filter((entry) => entry.isIntersecting)
           .sort(
             (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
           )[0]?.target;
 
-        if (heading) setActiveHeading(heading.id);
+        if (activeHeading) {
+          setActive(activeHeading.id);
+          return;
+        }
+
+        const firstHeading = headings[0];
+
+        if (
+          firstHeading &&
+          firstHeading.getBoundingClientRect().top > scrollPaddingTop
+        ) {
+          setActive();
+        }
       },
       { rootMargin: `-${Math.max(scrollPaddingTop - 8, 0)}px 0% -70% 0%` },
     );
@@ -239,6 +230,19 @@ const toc = headings
     headings.forEach((heading) => observer.observe(heading));
   };
 
-  initializeTableOfContents();
-  document.addEventListener('astro:page-load', initializeTableOfContents);
+  const initialize = () => {
+    const roots = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-toc]'),
+    ).filter((root) => root.dataset.initialized !== 'true');
+
+    if (roots.length === 0) return;
+
+    roots.forEach((root) => {
+      root.dataset.initialized = 'true';
+    });
+    setup(roots);
+  };
+
+  initialize();
+  document.addEventListener('astro:page-load', initialize);
 </script>

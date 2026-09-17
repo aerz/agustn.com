@@ -12,19 +12,17 @@ interface Props {
 const { items, class: className } = Astro.props;
 ---
 
-<ol class:list={[className]}>
-  {items.map((item) => (
+<ol class={className}>
+  {items.map(({ children, slug, text }) => (
     <li>
       <a
         class:list={[textButtonClass, 'block py-1 text-sm']}
-        href={`#${item.slug}`}
+        href={`#${slug}`}
         data-toc-link
       >
-        {item.text}
+        {text}
       </a>
-      {item.children.length > 0 && (
-        <Astro.self items={item.children} class="ml-3" />
-      )}
+      {children.length > 0 && <Astro.self items={children} class="ml-3" />}
     </li>
   ))}
 </ol>
