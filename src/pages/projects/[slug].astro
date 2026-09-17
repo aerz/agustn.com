@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import ChipList from '@components/ChipList.astro';
-import GithubIcon from '@components/GithubIcon.astro';
+import GithubIcon from '@assets/logos/github.svg';
 import { projects, type Project } from '@lib/projects';
 import { iconButtonClass, textButtonClass } from '@lib/ui';
 
@@ -48,7 +48,7 @@ const sectionTitleClass =
           '-ml-1 mt-4 text-muted hover:text-foreground',
         ]}
       >
-        <GithubIcon />
+        <GithubIcon class="size-4" aria-hidden="true" />
       </a>
     </header>
 

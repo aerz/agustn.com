@@ -1,7 +1,7 @@
 ---
 import Mail from '@lucide/astro/icons/mail';
 import EasterEgg from '@components/Footer/EasterEgg.astro';
-import GithubIcon from '@components/GithubIcon.astro';
+import GithubIcon from '@assets/logos/github.svg';
 import { textButtonClass } from '@lib/ui';
 
 const linkClass = [
@@ -22,7 +22,7 @@ const linkClass = [
         aria-label="GitHub"
         class:list={linkClass}
       >
-        <GithubIcon />
+        <GithubIcon class="size-4" aria-hidden="true" />
       </a>
     </li>
     <li>
