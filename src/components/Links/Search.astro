@@ -1,0 +1,31 @@
+---
+import SearchIcon from '@lucide/astro/icons/search';
+import X from '@lucide/astro/icons/x';
+---
+
+<div class="group/search relative">
+  <SearchIcon
+    class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted transition-colors duration-200 group-hover/search:text-foreground group-focus-within/search:text-foreground motion-reduce:transition-none"
+    size={14}
+    stroke-width={1.5}
+    aria-hidden="true"
+  />
+  <input
+    type="search"
+    data-search-input
+    aria-label="Search links"
+    placeholder="Search…"
+    autocomplete="off"
+    spellcheck="false"
+    class="h-8 w-full rounded-md border border-border bg-transparent pr-8 pl-8 text-sm text-foreground shadow-2xs transition-[background-color,border-color,box-shadow] duration-200 outline-none placeholder:text-muted hover:bg-surface hover:shadow-xs focus-visible:border-accent focus-visible:bg-surface focus-visible:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:border-muted dark:focus-visible:outline-muted motion-reduce:transition-none [&::-webkit-search-cancel-button]:appearance-none"
+  />
+  <button
+    type="button"
+    data-search-clear
+    hidden
+    aria-label="Clear search"
+    class="absolute top-1/2 right-1 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+  >
+    <X size={14} stroke-width={1.5} aria-hidden="true" />
+  </button>
+</div>

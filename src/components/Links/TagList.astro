@@ -1,0 +1,42 @@
+---
+interface Props {
+  tags: string[];
+}
+
+const { tags } = Astro.props;
+
+const tagButtonBaseClass = [
+  'block max-w-full cursor-pointer truncate px-2 py-1.5 text-xs transition-colors duration-200 decoration-[0.5px] underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none',
+];
+
+const tagButtonClass = [...tagButtonBaseClass, 'text-info'];
+const activeTagClass = [...tagButtonBaseClass, 'text-danger'];
+---
+
+<div
+  data-active-tags
+  hidden
+  class="-mx-2 mt-2 flex flex-wrap gap-x-1 gap-y-0.5"
+>
+  {tags.map((tag) => (
+    <button
+      type="button"
+      data-remove-tag={tag}
+      hidden
+      aria-label={`Remove filter: ${tag}`}
+      class:list={activeTagClass}
+    >
+      -{tag}
+    </button>
+  ))}
+</div>
+
+<ul class="-mx-2 mt-4 flex flex-wrap gap-x-1 gap-y-0.5">
+  {tags.map((tag) => (
+    <li>
+      <button type="button" data-tag={tag} class:list={tagButtonClass}>
+        {tag}
+      </button>
+    </li>
+  ))}
+</ul>

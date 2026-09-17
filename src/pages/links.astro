@@ -1,45 +1,15 @@
 ---
-import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
-import Search from '@lucide/astro/icons/search';
-import Unlink from '@lucide/astro/icons/unlink';
-import X from '@lucide/astro/icons/x';
+import LinkList from '@components/Links/LinkList.astro';
+import Search from '@components/Links/Search.astro';
+import TagList from '@components/Links/TagList.astro';
 import BaseLayout from '@layouts/BaseLayout.astro';
-import { bookmarks, type Bookmark } from '@lib/links';
-
-const getDomain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
-
-const getSearchText = (bookmark: Bookmark) =>
-  [bookmark.title, bookmark.description, bookmark.url, ...bookmark.tags]
-    .join(' ')
-    .toLowerCase();
-
-const categories = [...new Set(bookmarks.map((bookmark) => bookmark.category))];
-const description =
-  'A collection of links to articles, tools, and resources worth keeping around.';
+import { bookmarks } from '@lib/links';
 
 const tags = [...new Set(bookmarks.flatMap((bookmark) => bookmark.tags))].sort(
   (a, b) => a.localeCompare(b),
 );
-
-const groupedBookmarks = categories.map((category) => ({
-  category,
-  items: bookmarks
-    .filter((bookmark) => bookmark.category === category)
-    .sort((a, b) => getDomain(a.url).localeCompare(getDomain(b.url))),
-}));
-
-const tagButtonBaseClass = [
-  'block max-w-full cursor-pointer truncate px-2 py-1.5 text-xs transition-colors duration-200 decoration-[0.5px] underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none',
-];
-
-const tagButtonClass = [...tagButtonBaseClass, 'text-info'];
-const activeTagClass = [...tagButtonBaseClass, 'text-danger'];
-const bookmarkRowClass = [
-  'group flex items-center gap-1 px-2 py-1.5 text-sm text-foreground/75 transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none',
-];
-const bookmarkLabelClass =
-  'min-w-0 truncate decoration-border decoration-[0.5px] underline-offset-4 group-hover:underline';
-const listClass = '-mx-2 space-y-0.5';
+const description =
+  'A collection of links to articles, tools, and resources worth keeping around.';
 ---
 
 <BaseLayout title="Links" description={description}>
@@ -54,108 +24,11 @@ const listClass = '-mx-2 space-y-0.5';
       class="grid gap-y-8 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-x-8"
     >
       <aside aria-label="Filter links" class="md:sticky md:top-8 md:self-start">
-        <div class="group/search relative">
-          <Search
-            class="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted transition-colors duration-200 group-hover/search:text-foreground group-focus-within/search:text-foreground motion-reduce:transition-none"
-            size={14}
-            stroke-width={1.5}
-            aria-hidden="true"
-          />
-          <input
-            type="search"
-            data-search-input
-            aria-label="Search links"
-            placeholder="Search…"
-            autocomplete="off"
-            spellcheck="false"
-            class="h-8 w-full rounded-md border border-border bg-transparent pr-8 pl-8 text-sm text-foreground shadow-2xs transition-[background-color,border-color,box-shadow] duration-200 outline-none placeholder:text-muted hover:bg-surface hover:shadow-xs focus-visible:border-accent focus-visible:bg-surface focus-visible:shadow-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent dark:focus-visible:border-muted dark:focus-visible:outline-muted motion-reduce:transition-none [&::-webkit-search-cancel-button]:appearance-none"
-          />
-          <button
-            type="button"
-            data-search-clear
-            hidden
-            aria-label="Clear search"
-            class="absolute top-1/2 right-1 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-sm text-muted transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
-          >
-            <X size={14} stroke-width={1.5} aria-hidden="true" />
-          </button>
-        </div>
-
-        <div
-          data-active-tags
-          hidden
-          class="-mx-2 mt-2 flex flex-wrap gap-x-1 gap-y-0.5"
-        >
-          {tags.map((tag) => (
-            <button
-              type="button"
-              data-remove-tag={tag}
-              hidden
-              aria-label={`Remove filter: ${tag}`}
-              class:list={activeTagClass}
-            >
-              -{tag}
-            </button>
-          ))}
-        </div>
-
-        <ul class="-mx-2 mt-4 flex flex-wrap gap-x-1 gap-y-0.5">
-          {tags.map((tag) => (
-            <li>
-              <button type="button" data-tag={tag} class:list={tagButtonClass}>
-                {tag}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <Search />
+        <TagList tags={tags} />
       </aside>
 
-      <div class="space-y-6">
-        {groupedBookmarks.map(({ category, items }) => (
-          <section data-group={category}>
-            <h2 class="mb-1.5 text-xs font-medium tracking-wide text-muted uppercase">
-              {category}
-            </h2>
-            <ul data-group-list class:list={listClass}>
-              {items.map((bookmark) => {
-                const domain = getDomain(bookmark.url);
-
-                return (
-                  <li
-                    data-bookmark
-                    data-category={bookmark.category}
-                    data-tags={bookmark.tags.join(' ')}
-                    data-search={getSearchText(bookmark)}
-                  >
-                    <a
-                      href={bookmark.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={bookmark.description}
-                      class:list={bookmarkRowClass}
-                    >
-                      <span class={bookmarkLabelClass}>{domain}</span>
-                      <ArrowUpRight
-                        class="shrink-0 translate-y-px text-muted transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                        size={14}
-                        stroke-width={1.5}
-                        aria-hidden="true"
-                      />
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        ))}
-
-        <ul data-flat-list hidden class:list={listClass}></ul>
-
-        <div data-empty hidden class="flex h-8 items-center gap-2 text-muted">
-          <Unlink size={16} stroke-width={1.5} aria-hidden="true" />
-          <p class="text-sm">No links found.</p>
-        </div>
-      </div>
+      <LinkList bookmarks={bookmarks} />
 
       <p class="sr-only" aria-live="polite" data-status></p>
     </section>
@@ -163,7 +36,14 @@ const listClass = '-mx-2 space-y-0.5';
 </BaseLayout>
 
 <script>
-  const setupBookmarks = (root: HTMLElement) => {
+  import {
+    getSearchTerms,
+    getTagSet,
+    matchesSearch,
+    type SearchItem,
+  } from '@lib/search';
+
+  const setup = (root: HTMLElement) => {
     const input = root.querySelector<HTMLInputElement>('[data-search-input]');
     const activeTagsContainer =
       root.querySelector<HTMLElement>('[data-active-tags]');
@@ -175,12 +55,6 @@ const listClass = '-mx-2 space-y-0.5';
     );
     const groups = Array.from(
       root.querySelectorAll<HTMLElement>('[data-group]'),
-    );
-    const tagButtons = Array.from(
-      root.querySelectorAll<HTMLButtonElement>('[data-tag]'),
-    );
-    const tagChips = Array.from(
-      root.querySelectorAll<HTMLButtonElement>('[data-remove-tag]'),
     );
     const clearButton = root.querySelector<HTMLButtonElement>(
       '[data-search-clear]',
@@ -194,82 +68,126 @@ const listClass = '-mx-2 space-y-0.5';
         group.querySelector<HTMLElement>('[data-group-list]'),
       ]),
     );
+    const categoriesByGroup = groups.map((group) => ({
+      category: group.dataset.group ?? '',
+      group,
+    }));
+    const categoriesByItem = new Map(
+      items.map((item) => [item, item.dataset.category ?? '']),
+    );
+    const searchItemsByElement = new Map<HTMLElement, SearchItem>(
+      items.map((item) => [
+        item,
+        {
+          searchText: item.dataset.search ?? '',
+          tags: getTagSet(item.dataset.tags ?? ''),
+        },
+      ]),
+    );
+    const tagButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-tag]'),
+    ).map((button) => ({
+      button,
+      listItem: button.closest('li'),
+      tag: button.dataset.tag ?? '',
+    }));
+    const tagChips = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-remove-tag]'),
+    ).map((chip) => ({
+      chip,
+      tag: chip.dataset.removeTag ?? '',
+    }));
 
     const activeTags = new Set<string>();
-    let query = input.value.trim().toLowerCase();
+    let searchTerms = getSearchTerms(input.value);
 
-    const getTags = (item: HTMLElement) =>
-      (item.dataset.tags ?? '').split(' ').filter(Boolean);
-
-    const matches = (item: HTMLElement) => {
-      const terms = query.split(' ').filter(Boolean);
-
-      if (!terms.every((term) => (item.dataset.search ?? '').includes(term))) {
-        return false;
-      }
-
-      const tags = getTags(item);
-
-      return [...activeTags].every((tag) => tags.includes(tag));
-    };
-
-    const render = () => {
-      const visible = items.filter(matches);
-      const visibleSet = new Set(visible);
-      const isFilteredByTag = activeTags.size > 0;
-
+    const renderItems = (
+      visible: HTMLElement[],
+      visibleItems: Set<HTMLElement>,
+      isFilteredByTag: boolean,
+    ) => {
       items.forEach((item) => {
-        item.hidden = !visibleSet.has(item);
+        item.hidden = !visibleItems.has(item);
       });
 
       visible.forEach((item) => {
         const destination = isFilteredByTag
           ? flatList
-          : listsByCategory.get(item.dataset.category ?? '');
+          : listsByCategory.get(categoriesByItem.get(item) ?? '');
 
         destination?.append(item);
       });
+    };
 
-      groups.forEach((group) => {
-        const category = group.dataset.group ?? '';
-
-        group.hidden =
-          isFilteredByTag ||
-          !visible.some((item) => item.dataset.category === category);
+    const renderGroups = (
+      visibleCategories: Set<string>,
+      isFilteredByTag: boolean,
+    ) => {
+      categoriesByGroup.forEach(({ category, group }) => {
+        group.hidden = isFilteredByTag || !visibleCategories.has(category);
       });
+    };
 
+    const renderResultState = (
+      visibleCount: number,
+      isFilteredByTag: boolean,
+    ) => {
       flatList.hidden = !isFilteredByTag;
       activeTagsContainer.hidden = !isFilteredByTag;
 
-      if (emptyState) emptyState.hidden = visible.length > 0;
+      if (emptyState) emptyState.hidden = visibleCount > 0;
 
       if (status) {
-        status.textContent = `${visible.length} ${
-          visible.length === 1 ? 'link' : 'links'
+        status.textContent = `${visibleCount} ${
+          visibleCount === 1 ? 'link' : 'links'
         }`;
       }
+    };
 
-      tagChips.forEach((chip) => {
-        chip.hidden = !activeTags.has(chip.dataset.removeTag ?? '');
+    const renderTagControls = (visibleTags: Set<string>) => {
+      tagChips.forEach(({ chip, tag }) => {
+        chip.hidden = !activeTags.has(tag);
       });
 
-      tagButtons.forEach((button) => {
-        const tag = button.dataset.tag ?? '';
-        const listItem = button.closest('li');
-
+      tagButtons.forEach(({ listItem, tag }) => {
         if (listItem) {
-          listItem.hidden =
-            activeTags.has(tag) ||
-            !visible.some((item) => getTags(item).includes(tag));
+          listItem.hidden = activeTags.has(tag) || !visibleTags.has(tag);
         }
       });
     };
 
-    const focusTagButton = (tag: string) => {
-      const tagButton = tagButtons.find((button) => button.dataset.tag === tag);
+    const render = () => {
+      const activeTagNames = [...activeTags];
+      const visible = items.filter((item) => {
+        const searchItem = searchItemsByElement.get(item);
 
-      if (tagButton && !tagButton.closest('li')?.hidden) {
-        tagButton.focus();
+        return (
+          searchItem !== undefined &&
+          matchesSearch(searchItem, searchTerms, activeTagNames)
+        );
+      });
+      const visibleItems = new Set(visible);
+      const visibleCategories = new Set(
+        visible.map((item) => categoriesByItem.get(item) ?? ''),
+      );
+      const visibleTags = new Set(
+        visible.flatMap((item) =>
+          Array.from(searchItemsByElement.get(item)?.tags ?? []),
+        ),
+      );
+      const isFilteredByTag = activeTags.size > 0;
+
+      renderItems(visible, visibleItems, isFilteredByTag);
+      renderGroups(visibleCategories, isFilteredByTag);
+      renderResultState(visible.length, isFilteredByTag);
+      renderTagControls(visibleTags);
+    };
+
+    const focusTagButton = (tag: string) => {
+      const tagButton = tagButtons.find((button) => button.tag === tag);
+
+      if (tagButton && !tagButton.listItem?.hidden) {
+        tagButton.button.focus();
       } else {
         input.focus();
       }
@@ -285,7 +203,7 @@ const listClass = '-mx-2 space-y-0.5';
       render();
 
       if (activeTags.has(tag)) {
-        tagChips.find((chip) => chip.dataset.removeTag === tag)?.focus();
+        tagChips.find((chip) => chip.tag === tag)?.chip.focus();
       } else {
         focusTagButton(tag);
       }
@@ -296,48 +214,48 @@ const listClass = '-mx-2 space-y-0.5';
     };
 
     input.addEventListener('input', () => {
-      query = input.value.trim().toLowerCase();
+      searchTerms = getSearchTerms(input.value);
       syncClearButton();
       render();
     });
 
     clearButton?.addEventListener('click', () => {
       input.value = '';
-      query = '';
+      searchTerms = [];
       syncClearButton();
       render();
       input.focus();
     });
 
-    tagButtons.forEach((button) => {
-      button.addEventListener('click', () =>
-        toggleTag(button.dataset.tag ?? ''),
-      );
+    tagButtons.forEach(({ button, tag }) => {
+      button.addEventListener('click', () => toggleTag(tag));
     });
 
     activeTagsContainer.addEventListener('click', (event) => {
-      const chip = (event.target as HTMLElement).closest<HTMLButtonElement>(
-        '[data-remove-tag]',
-      );
+      if (!(event.target instanceof Element)) return;
 
-      if (chip) toggleTag(chip.dataset.removeTag ?? '');
+      const chip = event.target.closest<HTMLButtonElement>('[data-remove-tag]');
+
+      if (!chip) return;
+
+      toggleTag(chip.dataset.removeTag ?? '');
     });
 
     syncClearButton();
     render();
   };
 
-  const initializeBookmarks = () => {
+  const initialize = () => {
     document
       .querySelectorAll<HTMLElement>('[data-bookmarks]')
       .forEach((root) => {
         if (root.dataset.initialized === 'true') return;
 
         root.dataset.initialized = 'true';
-        setupBookmarks(root);
+        setup(root);
       });
   };
 
-  initializeBookmarks();
-  document.addEventListener('astro:page-load', initializeBookmarks);
+  initialize();
+  document.addEventListener('astro:page-load', initialize);
 </script>

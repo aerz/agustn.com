@@ -1,0 +1,78 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import Unlink from '@lucide/astro/icons/unlink';
+import type { Bookmark } from '@lib/links';
+
+interface Props {
+  bookmarks: Bookmark[];
+}
+
+const { bookmarks } = Astro.props;
+
+const getDomain = (url: string) => new URL(url).hostname.replace(/^www\./, '');
+
+const getSearchText = (bookmark: Bookmark) =>
+  [bookmark.title, bookmark.description, bookmark.url, ...bookmark.tags]
+    .join(' ')
+    .toLowerCase();
+
+const categories = [...new Set(bookmarks.map((bookmark) => bookmark.category))];
+
+const groupedBookmarks = categories.map((category) => ({
+  category,
+  items: bookmarks
+    .filter((bookmark) => bookmark.category === category)
+    .sort((a, b) => getDomain(a.url).localeCompare(getDomain(b.url))),
+}));
+
+const listClass = '-mx-2 space-y-0.5';
+---
+
+<div class="space-y-6">
+  {groupedBookmarks.map(({ category, items }) => (
+    <section data-group={category}>
+      <h2 class="mb-1.5 text-xs font-medium tracking-wide text-muted uppercase">
+        {category}
+      </h2>
+      <ul data-group-list class:list={listClass}>
+        {items.map((bookmark) => {
+          const domain = getDomain(bookmark.url);
+
+          return (
+            <li
+              data-bookmark
+              data-category={bookmark.category}
+              data-tags={bookmark.tags.join(' ')}
+              data-search={getSearchText(bookmark)}
+            >
+              <a
+                href={bookmark.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={bookmark.description}
+                class="group flex items-center gap-1 px-2 py-1.5 text-sm text-foreground/75 transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+              >
+                <span class="min-w-0 truncate decoration-border decoration-[0.5px] underline-offset-4 group-hover:underline">
+                  {domain}
+                </span>
+                <ArrowUpRight
+                  class="shrink-0 translate-y-px text-muted transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                  size={14}
+                  stroke-width={1.5}
+                  aria-hidden="true"
+                />
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+
+  <ul data-flat-list hidden class:list={listClass}></ul>
+
+  <div data-empty hidden class="flex h-8 items-center gap-2 text-muted">
+    <Unlink size={16} stroke-width={1.5} aria-hidden="true" />
+    <p class="text-sm">No links found.</p>
+  </div>
+</div>
