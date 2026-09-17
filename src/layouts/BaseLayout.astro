@@ -3,7 +3,11 @@ import { Font } from 'astro:assets';
 import '@styles/global.css';
 import Navigation from '@components/Navigation/Navigation.astro';
 import Footer from '@components/Footer.astro';
-import { THEME_STORAGE_KEY, THEME_VALUES } from '@lib/theme';
+import {
+  DARK_MODE_QUERY,
+  SUPPORTED_THEMES,
+  THEME_STORAGE_KEY,
+} from '@lib/theme';
 
 interface Props {
   title: string;
@@ -30,25 +34,28 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
           window.matchMedia('(hover: none) and (pointer: coarse)').matches,
       );
     </script>
-    <script is:inline define:vars={{ THEME_STORAGE_KEY, THEME_VALUES }}>
+    <script
+      is:inline
+      define:vars={{ DARK_MODE_QUERY, SUPPORTED_THEMES, THEME_STORAGE_KEY }}
+    >
       (() => {
-        const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
-          .matches
+        const systemTheme = window.matchMedia(DARK_MODE_QUERY).matches
           ? 'dark'
           : 'light';
 
-        const storedTheme = (() => {
-          try {
-            return localStorage.getItem(THEME_STORAGE_KEY);
-          } catch {
-            return null;
-          }
-        })();
+        let storedValue;
 
-        const theme =
-          THEME_VALUES.find((value) => value === storedTheme) ?? systemTheme;
+        try {
+          storedValue = localStorage.getItem(THEME_STORAGE_KEY);
+        } catch {
+          storedValue = null;
+        }
 
-        document.documentElement.dataset.theme = theme;
+        const resolvedTheme =
+          SUPPORTED_THEMES.find((theme) => theme === storedValue) ??
+          systemTheme;
+
+        document.documentElement.dataset.theme = resolvedTheme;
       })();
     </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

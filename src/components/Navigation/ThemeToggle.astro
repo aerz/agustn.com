@@ -36,6 +36,7 @@ const { class: className } = Astro.props;
 
 <script>
   import {
+    DARK_MODE_QUERY,
     applyTheme,
     getCurrentTheme,
     getSystemTheme,
@@ -43,7 +44,7 @@ const { class: className } = Astro.props;
     toggleTheme,
   } from '@lib/theme';
 
-  const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+  const darkModeQuery = window.matchMedia(DARK_MODE_QUERY);
 
   const syncButton = (button: HTMLButtonElement) => {
     button.setAttribute(

@@ -1,28 +1,28 @@
-export type Theme = 'light' | 'dark';
-
+export const DARK_MODE_QUERY = '(prefers-color-scheme: dark)';
 export const THEME_STORAGE_KEY = 'theme';
-export const THEME_VALUES: readonly Theme[] = ['light', 'dark'];
+export const SUPPORTED_THEMES = ['light', 'dark'] as const;
+export type Theme = (typeof SUPPORTED_THEMES)[number];
 
 export const getSystemTheme = (): Theme =>
-  window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  window.matchMedia(DARK_MODE_QUERY).matches ? 'dark' : 'light';
 
 const getStoredTheme = (): Theme | null => {
-  const storedTheme = (() => {
-    try {
-      return localStorage.getItem(THEME_STORAGE_KEY);
-    } catch {
-      return null;
-    }
-  })();
+  let storedValue: string | null;
 
-  return THEME_VALUES.find((value) => value === storedTheme) ?? null;
+  try {
+    storedValue = localStorage.getItem(THEME_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+
+  return SUPPORTED_THEMES.find((theme) => theme === storedValue) ?? null;
 };
 
 export const getCurrentTheme = (): Theme =>
   document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 
 export const applyTheme = (theme: Theme) => {
-  const commit = () => {
+  const updateTheme = () => {
     const root = document.documentElement;
 
     root.toggleAttribute('data-theme-switching', true);
@@ -36,19 +36,19 @@ export const applyTheme = (theme: Theme) => {
   ).matches;
 
   if (!document.startViewTransition || prefersReducedMotion) {
-    commit();
+    updateTheme();
     return;
   }
 
-  document.startViewTransition(commit);
+  document.startViewTransition(updateTheme);
 };
 
-let sessionOverride: Theme | null | undefined;
+let cachedOverride: Theme | null | undefined;
 
 const getOverride = (): Theme | null => {
-  if (sessionOverride === undefined) sessionOverride = getStoredTheme();
+  if (cachedOverride === undefined) cachedOverride = getStoredTheme();
 
-  return sessionOverride;
+  return cachedOverride;
 };
 
 export const hasThemeOverride = (): boolean => getOverride() !== null;
@@ -71,12 +71,13 @@ const clearStoredTheme = () => {
 
 export const toggleTheme = (): Theme => {
   const next: Theme = getCurrentTheme() === 'dark' ? 'light' : 'dark';
+  const matchesSystem = next === getSystemTheme();
 
-  if (next === getSystemTheme()) {
-    sessionOverride = null;
+  if (matchesSystem) {
+    cachedOverride = null;
     clearStoredTheme();
   } else {
-    sessionOverride = next;
+    cachedOverride = next;
     storeTheme(next);
   }
 
