@@ -19,6 +19,8 @@ import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
     <Menu class="menu-icon" size={16} stroke-width={1.5} aria-hidden="true" />
   </button>
 
+  <ThemeToggle class="ml-auto md:hidden" />
+
   <nav
     id="site-menu"
     aria-label="Primary navigation"
@@ -27,10 +29,6 @@ import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
   >
     <div class="page-container md:contents">
       <slot />
-
-      <div class="mt-4 md:hidden">
-        <ThemeToggle />
-      </div>
     </div>
   </nav>
 </div>
@@ -43,6 +41,9 @@ import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
   const setup = (root: HTMLElement) => {
     const navigation = root.closest<HTMLElement>('[data-navigation]');
     const button = root.querySelector<HTMLButtonElement>('[data-menu-button]');
+    const themeButton = root.querySelector<HTMLButtonElement>(
+      '[data-theme-button]',
+    );
     const menu = root.querySelector<HTMLElement>('[data-menu]');
 
     if (!navigation || !button || !menu) return;
@@ -77,10 +78,11 @@ import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
 
       const focusable = [
         button,
+        ...(themeButton ? [themeButton] : []),
         ...Array.from(menu.querySelectorAll<HTMLElement>('a, button')).filter(
           (element) => element.offsetParent !== null,
         ),
-      ];
+      ].filter((element) => element.offsetParent !== null);
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
 

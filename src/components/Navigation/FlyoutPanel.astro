@@ -15,12 +15,11 @@ interface Props {
   id: string;
   href: string;
   label: string;
-  isActive: boolean;
   ariaCurrent?: NavigationAriaCurrent;
   items: PanelItem[];
 }
 
-const { id, href, label, isActive, ariaCurrent, items } = Astro.props;
+const { id, href, label, ariaCurrent, items } = Astro.props;
 ---
 
 <div
@@ -34,7 +33,7 @@ const { id, href, label, isActive, ariaCurrent, items } = Astro.props;
     aria-controls={id}
     class:list={[
       navigationLinkClass,
-      isActive ? 'text-foreground' : 'text-muted hover:text-foreground',
+      ariaCurrent ? 'text-foreground' : 'text-muted hover:text-foreground',
     ]}
     data-flyout-trigger
   >

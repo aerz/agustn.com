@@ -2,6 +2,12 @@
 import Moon from '@lucide/astro/icons/moon';
 import Sun from '@lucide/astro/icons/sun';
 import { iconButtonClass } from '@lib/ui';
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
 ---
 
 <button
@@ -9,6 +15,7 @@ import { iconButtonClass } from '@lib/ui';
   class:list={[
     iconButtonClass,
     'text-muted hover:text-foreground group noscript:hidden',
+    className,
   ]}
   aria-label="Toggle color theme"
   data-theme-button

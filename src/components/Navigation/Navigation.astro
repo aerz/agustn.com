@@ -1,92 +1,26 @@
 ---
-import { formatDate } from '@lib/formatDate';
-import { getFeaturedPosts } from '@lib/posts';
-import { navigationLinkClass } from '@lib/ui';
-import NavigationFlyout, {
-  type NavigationAriaCurrent,
-  type PanelItem,
-} from '@components/Navigation/NavigationFlyout.astro';
-import NavigationMenu from '@components/Navigation/NavigationMenu.astro';
+import LinkItem from '@components/Navigation/LinkItem.astro';
+import Menu from '@components/Navigation/Menu.astro';
 import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
+import WritingItem from '@components/Navigation/WritingItem.astro';
 
 const normalizePath = (path: string) => path.replace(/\/+$/, '') || '/';
 const currentPath = normalizePath(Astro.url.pathname);
-
-type MenuLink = {
-  href: string;
-  label: string;
-  isActive: boolean;
-  panel?: { items: PanelItem[] };
-};
-
-const featuredItems: PanelItem[] = getFeaturedPosts()
-  .filter((post) => post.description)
-  .map((post) => ({
-    href: post.url,
-    label: post.title,
-    meta: formatDate(post.date),
-    description: post.description,
-  }));
-
-const isActive = (href: string) =>
-  currentPath === href || currentPath.startsWith(`${href}/`);
-
-const getAriaCurrent = (link: MenuLink): NavigationAriaCurrent | undefined =>
-  link.isActive ? (currentPath === link.href ? 'page' : 'location') : undefined;
-
-const links: MenuLink[] = [
-  { href: '/', label: 'Home', isActive: isActive('/') },
-  { href: '/projects', label: 'Projects', isActive: isActive('/projects') },
-  {
-    href: '/blog',
-    label: 'Writing',
-    isActive: isActive('/blog') || currentPath.startsWith('/posts/'),
-    panel: {
-      items: featuredItems,
-    },
-  },
-  { href: '/links', label: 'Links', isActive: isActive('/links') },
-];
 ---
 
 <header class="page-container md:pt-10" data-navigation>
   <div
-    class="relative flex items-center justify-between gap-x-4 max-md:min-h-14 max-md:mt-(--bar-gap) md:mt-10 md:mb-12"
+    class="relative flex items-center justify-between gap-x-4 max-md:min-h-15 max-md:mt-(--bar-gap) md:mt-10 md:mb-12"
     data-navigation-bar
   >
-    <NavigationMenu>
-      {links.map((link, index) =>
-        link.panel ? (
-          <NavigationFlyout
-            id={`menu-panel-${index}`}
-            href={link.href}
-            label={link.label}
-            isActive={link.isActive}
-            ariaCurrent={getAriaCurrent(link)}
-            items={link.panel.items}
-          />
-        ) : (
-          <div class="flex items-center self-stretch max-md:w-full max-md:flex-col max-md:items-stretch">
-            <a
-              href={link.href}
-              aria-current={getAriaCurrent(link)}
-              class:list={[
-                navigationLinkClass,
-                link.isActive
-                  ? 'text-foreground'
-                  : 'text-muted hover:text-foreground',
-              ]}
-            >
-              {link.label}
-            </a>
-          </div>
-        ),
-      )}
-    </NavigationMenu>
+    <Menu>
+      <LinkItem currentPath={currentPath} href="/" label="Home" />
+      <LinkItem currentPath={currentPath} href="/projects" label="Projects" />
+      <WritingItem currentPath={currentPath} />
+      <LinkItem currentPath={currentPath} href="/links" label="Links" />
+    </Menu>
 
-    <div class="hidden md:flex">
-      <ThemeToggle />
-    </div>
+    <ThemeToggle class="hidden md:flex" />
   </div>
 </header>
 

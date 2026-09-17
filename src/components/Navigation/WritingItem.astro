@@ -1,0 +1,40 @@
+---
+import { formatDate } from '@lib/formatDate';
+import { getFeaturedPosts } from '@lib/posts';
+import FlyoutPanel, {
+  type NavigationAriaCurrent,
+  type PanelItem,
+} from '@components/Navigation/FlyoutPanel.astro';
+
+interface Props {
+  currentPath: string;
+}
+
+const { currentPath } = Astro.props;
+
+const href = '/blog';
+const label = 'Writing';
+const ariaCurrent: NavigationAriaCurrent | undefined =
+  currentPath === href
+    ? 'page'
+    : currentPath.startsWith(`${href}/`) || currentPath.startsWith('/posts/')
+      ? 'location'
+      : undefined;
+
+const items: PanelItem[] = getFeaturedPosts()
+  .filter((post) => post.description)
+  .map((post) => ({
+    href: post.url,
+    label: post.title,
+    meta: formatDate(post.date),
+    description: post.description,
+  }));
+---
+
+<FlyoutPanel
+  id="menu-panel-2"
+  href={href}
+  label={label}
+  ariaCurrent={ariaCurrent}
+  items={items}
+/>
