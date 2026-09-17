@@ -17,10 +17,11 @@ export function getStaticPaths() {
 
 const { year = '' } = Astro.params;
 const { posts } = Astro.props;
+const title = `Writing / ${year}`;
 const description = `Posts published in ${year} by Agustín Cisneros.`;
 ---
 
-<BaseLayout title={`Writing / ${year}`} description={description}>
+<BaseLayout title={title} description={description}>
   <main class="page-container">
     <header>
       <h1 class="flex items-baseline gap-2 text-2xl font-medium tracking-tight text-balance">

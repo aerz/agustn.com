@@ -18,14 +18,13 @@ export function getStaticPaths() {
 
 const { project } = Astro.props;
 
+const title = `Projects / ${project.title}`;
+const description = project.overview;
 const sectionTitleClass =
   'text-xs font-medium tracking-wide text-muted uppercase';
 ---
 
-<BaseLayout
-  title={`Projects / ${project.title}`}
-  description={project.overview}
->
+<BaseLayout title={title} description={description}>
   <main class="page-container">
     <header>
       <h1 class="flex items-baseline gap-2 text-2xl font-medium tracking-tight text-balance">
