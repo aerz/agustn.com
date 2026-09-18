@@ -1,0 +1,22 @@
+# Agustín Cisneros
+
+> Personal website of Agustín Cisneros, a full-stack software developer focused on thoughtful web experiences, TypeScript, and Go.
+
+The site contains writing about software development, selected personal projects, and a curated collection of useful links.
+
+## Main pages
+
+- [Home](https://agustn.com/): An introduction to Agustín Cisneros and his approach to software development.
+- [Writing](https://agustn.com/writing): Notes on software development, the web, and the decisions behind building thoughtful products.
+- [Projects](https://agustn.com/projects): A selection of personal software projects.
+- [Links](https://agustn.com/links): A curated collection of articles, tools, and resources.
+
+## Projects
+
+- [Octarine Raycast](https://agustn.com/projects/octarine-raycast): A Raycast extension for finding and opening local Octarine notes.
+- [Kaygan.app](https://agustn.com/projects/kaygan-app): A macOS utility that adds drag-to-scroll to any mouse.
+- [Inula Botanicals](https://agustn.com/projects/inula-botanicals): A fictional natural-cosmetics ecommerce and design exercise.
+
+## Optional
+
+- [RSS feed](https://agustn.com/rss.xml): Updates from the writing section in RSS format.

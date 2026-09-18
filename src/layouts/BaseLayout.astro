@@ -65,6 +65,7 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalURL} />
+    <link rel="describedby" href="/llms.txt" />
   </head>
   <body class="flex min-h-dvh flex-col overflow-x-clip antialiased bg-background text-foreground selection:bg-accent selection:text-background">
     <Navigation />
