@@ -3,12 +3,12 @@ import LinkList from '@components/Links/LinkList.astro';
 import Search from '@components/Links/Search.astro';
 import TagList from '@components/Links/TagList.astro';
 import BaseLayout from '@layouts/BaseLayout.astro';
-import { bookmarks } from '@lib/links';
+import { BOOKMARKS } from '@data/links';
 
 const title = 'Links';
 const description =
   'A collection of links to articles, tools, and resources worth keeping around.';
-const tags = [...new Set(bookmarks.flatMap((bookmark) => bookmark.tags))].sort(
+const tags = [...new Set(BOOKMARKS.flatMap((bookmark) => bookmark.tags))].sort(
   (a, b) => a.localeCompare(b),
 );
 ---
@@ -29,7 +29,7 @@ const tags = [...new Set(bookmarks.flatMap((bookmark) => bookmark.tags))].sort(
         <TagList tags={tags} />
       </aside>
 
-      <LinkList bookmarks={bookmarks} />
+      <LinkList bookmarks={BOOKMARKS} />
 
       <p class="sr-only" aria-live="polite" data-status></p>
     </section>

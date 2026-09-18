@@ -2,14 +2,14 @@
 import BaseLayout from '@layouts/BaseLayout.astro';
 import ChipList from '@components/ChipList.astro';
 import GithubIcon from '@assets/logos/github.svg';
-import { projects, type Project } from '@lib/projects';
+import { PROJECTS, type Project } from '@data/projects';
 
 interface Props {
   project: Project;
 }
 
 export function getStaticPaths() {
-  return projects.map((project) => ({
+  return PROJECTS.map((project) => ({
     params: { slug: project.slug },
     props: { project },
   }));

@@ -10,7 +10,7 @@ export type Project = {
   stack: Tech[];
 };
 
-export const projects: Project[] = [
+export const PROJECTS: Project[] = [
   {
     slug: 'octarine-raycast',
     title: 'Octarine Raycast',

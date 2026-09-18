@@ -8,7 +8,7 @@ export type Bookmark = {
   tags: string[];
 };
 
-export const bookmarks: Bookmark[] = [
+export const BOOKMARKS: Bookmark[] = [
   {
     title: 'Brian Lovin',
     url: 'https://brianlovin.com',
