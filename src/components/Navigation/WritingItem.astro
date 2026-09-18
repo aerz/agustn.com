@@ -12,12 +12,12 @@ interface Props {
 
 const { currentPath } = Astro.props;
 
-const href = '/blog';
+const href = '/writing';
 const label = 'Writing';
 const ariaCurrent: NavigationAriaCurrent | undefined =
   currentPath === href
     ? 'page'
-    : currentPath.startsWith(`${href}/`) || currentPath.startsWith('/posts/')
+    : currentPath.startsWith(`${href}/`)
       ? 'location'
       : undefined;
 

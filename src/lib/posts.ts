@@ -21,7 +21,7 @@ export type PostYearGroup = {
 export const getPosts = (): Post[] =>
   Object.values(
     import.meta.glob<{ url: string; frontmatter: PostFrontmatter }>(
-      '../pages/posts/*.mdx',
+      '../pages/writing/*.mdx',
       { eager: true },
     ),
   )
