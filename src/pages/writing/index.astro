@@ -46,7 +46,7 @@ const [latest, ...olderPosts] = posts;
             <li class="row-link grid grid-cols-[6rem_minmax(0,1fr)] text-sm focus-within:border-border focus-within:bg-surface">
               <a
                 href={`/writing/${getPostYear(post)}`}
-                class="py-1.5 pl-2 text-muted transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent motion-reduce:transition-none"
+                class="py-1.5 pl-2 text-muted transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
               >
                 <time datetime={post.date.toISOString()}>
                   {formatDate(post.date)}
@@ -55,7 +55,7 @@ const [latest, ...olderPosts] = posts;
               </a>
               <a
                 href={post.url}
-                class="py-1.5 px-2 font-medium text-foreground/75 transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent motion-reduce:transition-none"
+                class="py-1.5 px-2 font-medium text-foreground/75 transition-colors duration-200 hover:text-foreground focus-visible:-outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
               >
                 {post.title}
               </a>
