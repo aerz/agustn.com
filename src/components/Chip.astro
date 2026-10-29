@@ -15,26 +15,60 @@ interface Props {
 const { label } = Astro.props;
 
 type Logo = typeof TypescriptLogo;
-type LogoEntry = { light: Logo; dark?: Logo };
-
-const logos: Record<Tech, LogoEntry> = {
-  'Next.js': { light: NextjsLogo },
-  'Node.js': { light: NodejsLogo },
-  React: { light: ReactLightLogo, dark: ReactDarkLogo },
-  Swift: { light: SwiftLogo },
-  'Tailwind CSS': { light: TailwindLogo },
-  TypeScript: { light: TypescriptLogo },
+type LogoEntry = {
+  light: Logo;
+  dark?: Logo;
+  color: string;
+  secondaryColor: string;
 };
 
-const { light: LightLogo, dark: DarkLogo } = logos[label];
+const logos: Record<Tech, LogoEntry> = {
+  'Next.js': {
+    light: NextjsLogo,
+    color: 'var(--color-foreground)',
+    secondaryColor: 'var(--color-muted)',
+  },
+  'Node.js': {
+    light: NodejsLogo,
+    color: '#6cc04a',
+    secondaryColor: '#41873f',
+  },
+  React: {
+    light: ReactLightLogo,
+    dark: ReactDarkLogo,
+    color: 'light-dark(#087ea4, #58c4dc)',
+    secondaryColor: 'light-dark(#58c4dc, #087ea4)',
+  },
+  Swift: { light: SwiftLogo, color: '#ef3e31', secondaryColor: '#faae42' },
+  'Tailwind CSS': {
+    light: TailwindLogo,
+    color: '#38bdf8',
+    secondaryColor: '#06b6d4',
+  },
+  TypeScript: {
+    light: TypescriptLogo,
+    color: '#3178c6',
+    secondaryColor: '#79c0ff',
+  },
+};
+
+const {
+  light: LightLogo,
+  dark: DarkLogo,
+  color,
+  secondaryColor,
+} = logos[label];
 
 const chipClass =
-  'group inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-muted px-2 py-1 text-xs text-foreground/75';
+  'chip group relative isolate inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-muted px-2 py-1 text-xs text-foreground/75';
 const iconClass =
   'size-3.5 shrink-0 opacity-75 grayscale transition-[filter,opacity] duration-200 group-hover:opacity-100 group-hover:grayscale-0 motion-reduce:transition-none';
 ---
 
-<span class={chipClass}>
+<span
+  class={chipClass}
+  style={{ '--chip-color': color, '--chip-color-secondary': secondaryColor }}
+>
   <LightLogo
     class:list={[iconClass, Boolean(DarkLogo) && 'dark:hidden']}
     aria-hidden="true"
@@ -47,3 +81,80 @@ const iconClass =
   )}
   {label}
 </span>
+
+<style>
+  @property --chip-border-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+  }
+
+  .chip::before,
+  .chip::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms;
+    animation: chip-shine 3s linear infinite paused;
+  }
+
+  .chip::before {
+    z-index: -1;
+    background: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--chip-color) 22%, transparent),
+      color-mix(in srgb, var(--chip-color-secondary) 22%, transparent),
+      color-mix(in srgb, var(--chip-color) 22%, transparent)
+    );
+    background-size: 200% 100%;
+  }
+
+  .chip::after {
+    inset: -1px;
+    padding: 1px;
+    background: conic-gradient(
+      from var(--chip-border-angle),
+      transparent 65%,
+      color-mix(in srgb, var(--chip-color) 50%, transparent) 80%,
+      var(--chip-color-secondary) 93%,
+      color-mix(in srgb, var(--chip-color), var(--color-foreground) 55%) 100%
+    );
+    mask:
+      linear-gradient(black, black) content-box,
+      linear-gradient(black, black);
+    mask-composite: exclude;
+    animation-name: chip-border-shine;
+  }
+
+  @media (hover: hover) {
+    .chip:hover::before,
+    .chip:hover::after {
+      opacity: 1;
+      animation-play-state: running;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chip::before,
+    .chip::after {
+      animation: none;
+      transition: none;
+      background-position: center;
+    }
+  }
+
+  @keyframes chip-shine {
+    to {
+      background-position: 200% center;
+    }
+  }
+
+  @keyframes chip-border-shine {
+    to {
+      --chip-border-angle: 1turn;
+    }
+  }
+</style>
