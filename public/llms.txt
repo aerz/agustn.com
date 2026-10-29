@@ -13,9 +13,8 @@ The site contains writing about software development, selected personal projects
 
 ## Projects
 
-- [Octarine Raycast](https://agustn.com/projects/octarine-raycast): A Raycast extension for finding and opening local Octarine notes.
-- [Kaygan.app](https://agustn.com/projects/kaygan-app): A macOS utility that adds drag-to-scroll to any mouse.
-- [Inula Botanicals](https://agustn.com/projects/inula-botanicals): A fictional natural-cosmetics ecommerce and design exercise.
+- [Octarine Raycast](https://agustn.com/projects/octarine-raycast): A Raycast extension for searching notes, browsing attachments and opening Daily Desk notes in Octarine.
+- [Kaygan](https://agustn.com/projects/kaygan): A macOS app for a smoother, more natural mouse experience.
 
 ## Optional
 

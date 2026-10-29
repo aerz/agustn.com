@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
 import ProjectList from '@components/ProjectList.astro';
-import { PROJECTS } from '@data/projects';
+import { OTHER_PROJECTS, PROJECTS } from '@data/projects';
 
 const title = 'Projects';
 const description = "A selection of personal projects I've designed and built.";
@@ -15,5 +15,14 @@ const description = "A selection of personal projects I've designed and built.";
     </header>
 
     <ProjectList projects={PROJECTS} />
+
+    <section class="mt-12">
+      <hr
+        class="mb-12 h-1 border-0 bg-[radial-gradient(circle,var(--color-border)_1px,transparent_1px)] bg-size-[10px_4px]"
+        aria-hidden="true"
+      />
+      <h2 class="sr-only">Other projects</h2>
+      <ProjectList projects={OTHER_PROJECTS} secondary />
+    </section>
   </main>
 </BaseLayout>

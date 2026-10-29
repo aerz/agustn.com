@@ -1,0 +1,246 @@
+---
+import { getImage } from 'astro:assets';
+import X from '@lucide/astro/icons/x';
+import type { ProjectImage } from '@data/projects';
+
+interface Props {
+  title: string;
+  images: ProjectImage[];
+}
+
+const { title, images } = Astro.props;
+const featuredLayout = images.length === 3;
+
+const items = await Promise.all(
+  images.map(async (image) => {
+    const preview = await getImage({
+      src: image.original,
+      width: Math.min(960, image.original.width),
+      format: 'webp',
+    });
+
+    return {
+      ...image,
+      preview,
+    };
+  }),
+);
+---
+
+<section aria-label={`${title} images`} data-project-gallery>
+  <div
+    class:list={[
+      'grid grid-cols-2 gap-2',
+      featuredLayout && 'md:h-[18.75rem] md:grid-cols-[2fr_1fr] md:grid-rows-2',
+    ]}
+  >
+    {items.map((item, index) => (
+      <a
+        href={item.original.src}
+        aria-label={`View larger image: ${item.alt}`}
+        class:list={[
+          'group relative aspect-[3/2] min-h-0 overflow-hidden rounded-md bg-surface-muted after:pointer-events-none after:absolute after:inset-0 after:z-10 after:rounded-[inherit] after:border after:border-foreground/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
+          featuredLayout && 'md:aspect-auto',
+          index === 0 &&
+            featuredLayout &&
+            'col-span-2 md:col-span-1 md:row-span-2',
+          items.length === 1 && 'col-span-2',
+        ]}
+        data-gallery-image
+        data-image-width={item.original.width}
+        data-image-height={item.original.height}
+      >
+        <img
+          src={item.preview.src}
+          alt={item.alt}
+          width={item.preview.attributes.width}
+          height={item.preview.attributes.height}
+          loading={index < 3 ? 'eager' : 'lazy'}
+          fetchpriority={index === 0 ? 'high' : 'auto'}
+          class:list={[
+            'block h-full w-full grayscale transition-[filter] duration-200 group-hover:grayscale-0 group-focus-visible:grayscale-0 motion-reduce:transition-none',
+            item.fit === 'contain'
+              ? 'object-contain object-center'
+              : 'scale-[1.02] object-cover object-[50%_25%]',
+          ]}
+        />
+      </a>
+    ))}
+  </div>
+
+  <dialog
+    aria-label={`Enlarged ${title} image`}
+    class="image-dialog fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-transparent p-0"
+    data-gallery-dialog
+  >
+    <div
+      class="flex h-full w-full items-center justify-center p-4"
+      data-gallery-stage
+    >
+      <button
+        type="button"
+        class="icon-button absolute top-4 right-4 z-10 h-9 w-9 border border-border bg-surface/80 text-muted backdrop-blur-sm transition-colors hover:text-foreground"
+        aria-label="Close image"
+        data-gallery-close
+        autofocus
+      >
+        <X size={18} stroke-width={1.5} aria-hidden="true" />
+      </button>
+      <img
+        alt=""
+        class="block h-auto max-h-[calc(100dvh-2rem)] max-w-full rounded-md object-contain"
+        data-gallery-preview
+      />
+    </div>
+  </dialog>
+</section>
+
+<script>
+  const setup = (gallery: HTMLElement) => {
+    if (gallery.dataset.initialized === 'true') return;
+
+    const dialog = gallery.querySelector<HTMLDialogElement>(
+      '[data-gallery-dialog]',
+    );
+    const stage = gallery.querySelector<HTMLElement>('[data-gallery-stage]');
+    const preview = gallery.querySelector<HTMLImageElement>(
+      '[data-gallery-preview]',
+    );
+    const closeButton = gallery.querySelector<HTMLButtonElement>(
+      '[data-gallery-close]',
+    );
+    if (
+      !dialog ||
+      !stage ||
+      !preview ||
+      !closeButton ||
+      typeof dialog.showModal !== 'function'
+    )
+      return;
+
+    gallery.dataset.initialized = 'true';
+    const root = document.documentElement;
+    let activeLink: HTMLAnchorElement | null = null;
+    let previousOverflow = '';
+
+    const open = (link: HTMLAnchorElement) => {
+      const image = link.querySelector('img');
+      if (!image || dialog.open) return false;
+
+      const width = Number(link.dataset.imageWidth);
+      const height = Number(link.dataset.imageHeight);
+      preview.width = width;
+      preview.height = height;
+      preview.style.aspectRatio = `${width} / ${height}`;
+      preview.style.width = `min(100%, ${width}px, calc((100dvh - 2rem) * ${width / height}))`;
+      preview.src = image.currentSrc || image.src;
+      preview.alt = image.alt;
+      activeLink = link;
+      previousOverflow = root.style.overflow;
+      dialog.showModal();
+      root.style.overflow = 'hidden';
+
+      const original = new Image();
+      original.onload = () => {
+        if (dialog.open && activeLink === link) preview.src = original.src;
+      };
+      original.src = link.href;
+      return true;
+    };
+
+    gallery
+      .querySelectorAll<HTMLAnchorElement>('[data-gallery-image]')
+      .forEach((link) => {
+        link.addEventListener('click', (event) => {
+          if (
+            event.button !== 0 ||
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey
+          )
+            return;
+
+          if (open(link)) event.preventDefault();
+        });
+      });
+
+    closeButton.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog || event.target === stage) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      root.style.overflow = previousOverflow;
+      activeLink?.focus({ preventScroll: true });
+      activeLink = null;
+    });
+  };
+
+  const initialize = () =>
+    document
+      .querySelectorAll<HTMLElement>('[data-project-gallery]')
+      .forEach(setup);
+
+  initialize();
+  document.addEventListener('astro:page-load', initialize);
+</script>
+
+<style>
+  .image-dialog {
+    color-scheme: dark;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--motion-duration) var(--ease-out-quart),
+      display var(--motion-duration) allow-discrete,
+      overlay var(--motion-duration) allow-discrete;
+  }
+
+  .image-dialog[open] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  [data-gallery-preview] {
+    transform: scale(0.97);
+    transition: transform var(--motion-duration) var(--ease-out-quart);
+  }
+
+  .image-dialog[open] [data-gallery-preview] {
+    transform: scale(1);
+  }
+
+  .image-dialog::backdrop {
+    background: transparent;
+    transition:
+      background-color var(--motion-duration) var(--ease-out-quart),
+      display var(--motion-duration) allow-discrete,
+      overlay var(--motion-duration) allow-discrete;
+  }
+
+  .image-dialog[open]::backdrop {
+    background-color: rgb(0 0 0 / 75%);
+  }
+
+  @starting-style {
+    .image-dialog[open] {
+      opacity: 0;
+    }
+
+    .image-dialog[open] [data-gallery-preview] {
+      transform: scale(0.97);
+    }
+
+    .image-dialog[open]::backdrop {
+      background-color: transparent;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .image-dialog,
+    .image-dialog::backdrop,
+    [data-gallery-preview] {
+      transition: none;
+    }
+  }
+</style>
