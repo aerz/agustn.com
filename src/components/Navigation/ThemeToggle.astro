@@ -44,19 +44,17 @@ const { class: className } = Astro.props;
 
   const darkModeQuery = window.matchMedia(DARK_MODE_QUERY);
 
-  const syncButton = (button: HTMLButtonElement) => {
+  const syncButton = (button: HTMLButtonElement, theme = getCurrentTheme()) => {
     button.setAttribute(
       'aria-label',
-      getCurrentTheme() === 'dark'
-        ? 'Switch to light mode'
-        : 'Switch to dark mode',
+      theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode',
     );
   };
 
-  const syncButtons = () =>
+  const syncButtons = (theme = getCurrentTheme()) =>
     document
       .querySelectorAll<HTMLButtonElement>('[data-theme-button]')
-      .forEach(syncButton);
+      .forEach((button) => syncButton(button, theme));
 
   const initialize = () => {
     document
@@ -67,8 +65,7 @@ const { class: className } = Astro.props;
         button.dataset.initialized = 'true';
         syncButton(button);
         button.addEventListener('click', () => {
-          toggleTheme();
-          syncButtons();
+          syncButtons(toggleTheme());
         });
       });
   };
@@ -79,7 +76,8 @@ const { class: className } = Astro.props;
   darkModeQuery.addEventListener('change', () => {
     if (hasThemeOverride()) return;
 
-    applyTheme(getSystemTheme());
-    syncButtons();
+    const systemTheme = getSystemTheme();
+    applyTheme(systemTheme);
+    syncButtons(systemTheme);
   });
 </script>
