@@ -17,7 +17,7 @@
   --color-surface-muted: light-dark(oklch(1 0 0), oklch(0.205 0 0));
   --color-border: light-dark(oklch(0.922 0 0), oklch(1 0 0 / 10%));
   --color-foreground: light-dark(oklch(0.15 0 0), oklch(0.95 0 0));
-  --color-muted: light-dark(oklch(0.7 0 0), oklch(0.6 0 0));
+  --color-muted: light-dark(oklch(0.53 0 0), oklch(0.6 0 0));
   --color-accent: light-dark(oklch(0.205 0 0), oklch(0.922 0 0));
   --color-accent-secondary: light-dark(#946409, #c6a15a);
   --color-info: light-dark(#34779d, #7fa2ba);
