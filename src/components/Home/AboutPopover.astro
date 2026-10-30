@@ -1,0 +1,153 @@
+---
+import X from '@lucide/astro/icons/x';
+
+interface Props {
+  id: string;
+  title: string;
+}
+
+const { id, title } = Astro.props;
+const titleId = `${id}-title`;
+---
+
+<section
+  id={id}
+  popover
+  role="dialog"
+  aria-labelledby={titleId}
+  class="popover-panel page-container rounded-lg border border-border bg-background p-5 text-foreground shadow-modal"
+  data-popover-panel
+>
+  <button
+    type="button"
+    class="icon-button absolute top-4 right-4 text-foreground/65 hover:text-foreground"
+    aria-label="Close"
+    autofocus
+    popovertarget={id}
+    popovertargetaction="hide"
+  >
+    <X size={16} stroke-width={1.5} aria-hidden="true" />
+  </button>
+  <h2
+    id={titleId}
+    class="pr-8 text-xs font-medium tracking-wide text-foreground/65 uppercase"
+  >
+    {title}
+  </h2>
+  <div class="mt-3 space-y-3 text-sm leading-relaxed text-foreground/75">
+    <slot />
+  </div>
+</section>
+
+<script>
+  const cleanups = new Map<HTMLButtonElement, () => void>();
+
+  const initialize = () => {
+    document
+      .querySelectorAll<HTMLButtonElement>('[data-popover-toggle]')
+      .forEach((toggle) => {
+        if (toggle.dataset.popoverInitialized === 'true') return;
+
+        const panelId = toggle.getAttribute('popovertarget');
+        const panel = panelId ? document.getElementById(panelId) : null;
+
+        if (!panel) return;
+
+        toggle.dataset.popoverInitialized = 'true';
+
+        const anchor = toggle.closest('main') ?? toggle;
+        const positionPanel = () => {
+          const top = Math.max(16, anchor.getBoundingClientRect().top);
+          panel.style.setProperty('--popover-top', `${top}px`);
+        };
+
+        panel.addEventListener('beforetoggle', positionPanel);
+
+        const updatePosition = () => {
+          if (panel.matches(':popover-open')) positionPanel();
+        };
+
+        window.addEventListener('resize', updatePosition);
+        window.addEventListener('scroll', updatePosition, { passive: true });
+
+        cleanups.set(toggle, () => {
+          panel.removeEventListener('beforetoggle', positionPanel);
+          window.removeEventListener('resize', updatePosition);
+          window.removeEventListener('scroll', updatePosition);
+          delete toggle.dataset.popoverInitialized;
+        });
+      });
+  };
+
+  const cleanup = () => {
+    cleanups.forEach((dispose) => dispose());
+    cleanups.clear();
+  };
+
+  initialize();
+  document.addEventListener('astro:page-load', initialize);
+  document.addEventListener('astro:before-swap', cleanup);
+</script>
+
+<style>
+  .popover-panel {
+    position: fixed;
+    inset: auto 0;
+    top: var(--popover-top, 10rem);
+    max-height: calc(100dvh - var(--popover-top, 10rem) - 1rem);
+    overflow-y: auto;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition:
+      opacity 120ms ease-out,
+      transform 120ms ease-out,
+      display 120ms allow-discrete,
+      overlay 120ms allow-discrete;
+  }
+
+  .popover-panel:popover-open {
+    opacity: 1;
+    transform: none;
+  }
+
+  .popover-panel::backdrop {
+    background-color: transparent;
+    backdrop-filter: blur(0);
+    -webkit-backdrop-filter: blur(0);
+    transition:
+      background-color 120ms ease-out,
+      backdrop-filter 120ms ease-out,
+      display 120ms allow-discrete,
+      overlay 120ms allow-discrete;
+  }
+
+  .popover-panel:popover-open::backdrop {
+    background-color: color-mix(
+      in oklab,
+      var(--color-background) 20%,
+      transparent
+    );
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  @starting-style {
+    .popover-panel:popover-open {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    .popover-panel:popover-open::backdrop {
+      background-color: transparent;
+      backdrop-filter: blur(0);
+      -webkit-backdrop-filter: blur(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .popover-panel,
+    .popover-panel::backdrop {
+      transition: none;
+    }
+  }
+</style>

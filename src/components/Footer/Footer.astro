@@ -2,6 +2,7 @@
 import Mail from '@lucide/astro/icons/mail';
 import EasterEgg from '@components/Footer/EasterEgg.astro';
 import GithubIcon from '@assets/logos/github.svg';
+import { CONTACT_EMAIL, CONTACT_GITHUB } from '@data/contact';
 
 const linkClass = [
   'inline-flex rounded-md border border-transparent p-1 hover:border-border hover:bg-surface',
@@ -16,7 +17,7 @@ const linkClass = [
   <ul class="flex items-center gap-3">
     <li>
       <a
-        href="https://github.com/aerz"
+        href={CONTACT_GITHUB.href}
         rel="me"
         aria-label="GitHub"
         class:list={linkClass}
@@ -25,11 +26,7 @@ const linkClass = [
       </a>
     </li>
     <li>
-      <a
-        href="mailto:hello@agustn.com"
-        aria-label="Email"
-        class:list={linkClass}
-      >
+      <a href={CONTACT_EMAIL.href} aria-label="Email" class:list={linkClass}>
         <Mail size={16} stroke-width={1.5} aria-hidden="true" />
       </a>
     </li>

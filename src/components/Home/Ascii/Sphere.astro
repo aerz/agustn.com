@@ -1,0 +1,84 @@
+<canvas
+  width="480"
+  height="480"
+  aria-hidden="true"
+  data-ascii-shape="sphere"
+></canvas>
+
+<script>
+  import { mountFigure, type Point } from './renderer';
+
+  const cleanups = new Map<HTMLCanvasElement, () => void>();
+
+  const initialize = () => {
+    document
+      .querySelectorAll<HTMLCanvasElement>('[data-ascii-shape="sphere"]')
+      .forEach((canvas) => {
+        if (canvas.dataset.initialized === 'true') return;
+
+        const points: Point[] = [];
+        // Evenly spaced points on the sphere's visible hemisphere.
+        const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+        for (let index = 0; index < 750; index++) {
+          const z = 1 - (index + 0.5) / 750;
+          const radius = Math.sqrt(1 - z * z);
+          const angle = index * goldenAngle;
+          points.push({
+            x: 120 + Math.cos(angle) * radius * 105,
+            y: 120 + Math.sin(angle) * radius * 105,
+            shade: 0.22 + z * 0.48,
+            energy: 0,
+          });
+        }
+        // Broad interference waves inspired by https://ascii.rest/plasma/.
+        // Slowly blend character density while preserving the sphere's shading.
+        const cleanup = mountFigure(canvas, points, (point, seconds) => {
+          const x = (point.x - 120) / 105;
+          const y = (point.y - 120) / 105;
+          const phase = seconds * 0.15;
+          const centerX = Math.sin(phase) * 0.45;
+          const centerY = Math.cos(phase * 2) * 0.3;
+          const field =
+            Math.sin(x * 2.4 + phase * 3) +
+            Math.sin(y * 2.8 - phase * 2) +
+            Math.sin(
+              (x * Math.cos(phase) + y * Math.sin(phase)) * 2 + phase * 4,
+            ) +
+            Math.sin(Math.hypot(x - centerX, y - centerY) * 3.6 - phase * 5);
+
+          return Math.max(0, Math.min(1, 0.5 + field * 0.16));
+        });
+
+        if (!cleanup) return;
+
+        canvas.dataset.initialized = 'true';
+        cleanups.set(canvas, cleanup);
+
+        const button = canvas.closest<HTMLButtonElement>('[data-ascii-figure]');
+        if (!button) return;
+
+        button.dataset.sphereReady = 'true';
+        if (button.dataset.scrambleReady === 'true') {
+          button.dataset.asciiReady = 'true';
+        }
+      });
+  };
+
+  const cleanup = () => {
+    cleanups.forEach((dispose, canvas) => {
+      dispose();
+      delete canvas.dataset.initialized;
+
+      const button = canvas.closest<HTMLButtonElement>('[data-ascii-figure]');
+      if (!button) return;
+
+      delete button.dataset.sphereReady;
+      delete button.dataset.asciiReady;
+    });
+    cleanups.clear();
+  };
+
+  initialize();
+  document.addEventListener('astro:page-load', initialize);
+  document.addEventListener('astro:before-swap', cleanup);
+</script>
