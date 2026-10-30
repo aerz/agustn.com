@@ -1,13 +1,11 @@
 import type { ImageMetadata } from 'astro';
+import type { Tech } from '@data/tech';
 import octarineSearchPreview from '@assets/projects/octarine-raycast/search-notes-preview.png';
 import octarineSearchNotes from '@assets/projects/octarine-raycast/search-notes-results.png';
 import octarineAttachments from '@assets/projects/octarine-raycast/search-attachments-grid.png';
 import kayganScrolling from '@assets/projects/kaygan/scrolling.jpeg';
 import kayganNavigation from '@assets/projects/kaygan/navigation.jpeg';
 import kayganIcon from '@assets/projects/kaygan/icon.png';
-
-export type Tech =
-  'Next.js' | 'Node.js' | 'React' | 'Swift' | 'Tailwind CSS' | 'TypeScript';
 
 export type ProjectImage = {
   original: ImageMetadata;

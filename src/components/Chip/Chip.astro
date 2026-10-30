@@ -1,12 +1,12 @@
 ---
-import NextjsLogo from '@assets/logos/nextjs.svg';
+import AstroDarkLogo from '@assets/logos/astro-dark.svg';
+import AstroLightLogo from '@assets/logos/astro-light.svg';
 import NodejsLogo from '@assets/logos/nodejs.svg';
 import ReactDarkLogo from '@assets/logos/react-dark.svg';
 import ReactLightLogo from '@assets/logos/react-light.svg';
 import SwiftLogo from '@assets/logos/swift.svg';
-import TailwindLogo from '@assets/logos/tailwindcss.svg';
 import TypescriptLogo from '@assets/logos/typescript.svg';
-import type { Tech } from '@data/projects';
+import type { Tech } from '@data/tech';
 
 interface Props {
   label: Tech;
@@ -23,10 +23,11 @@ type LogoEntry = {
 };
 
 const logos: Record<Tech, LogoEntry> = {
-  'Next.js': {
-    light: NextjsLogo,
-    color: 'var(--color-foreground)',
-    secondaryColor: 'var(--color-muted)',
+  Astro: {
+    light: AstroLightLogo,
+    dark: AstroDarkLogo,
+    color: '#bc52ee',
+    secondaryColor: '#ff5d01',
   },
   'Node.js': {
     light: NodejsLogo,
@@ -40,11 +41,6 @@ const logos: Record<Tech, LogoEntry> = {
     secondaryColor: 'light-dark(#58c4dc, #087ea4)',
   },
   Swift: { light: SwiftLogo, color: '#ef3e31', secondaryColor: '#faae42' },
-  'Tailwind CSS': {
-    light: TailwindLogo,
-    color: '#38bdf8',
-    secondaryColor: '#06b6d4',
-  },
   TypeScript: {
     light: TypescriptLogo,
     color: '#3178c6',
