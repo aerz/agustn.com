@@ -58,8 +58,57 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         document.documentElement.dataset.theme = resolvedTheme;
       })();
     </script>
-    <link rel="icon" href="/favicon.ico" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      id="favicon-svg"
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon.svg"
+      sizes="any"
+    />
+    <link
+      id="favicon-light-ico"
+      rel="icon"
+      type="image/x-icon"
+      href="/favicon.ico"
+      media="(prefers-color-scheme: light)"
+      sizes="16x16 32x32 48x48 64x64"
+    />
+    <link
+      id="favicon-dark-ico"
+      rel="icon"
+      type="image/x-icon"
+      href="/favicon-dark.ico"
+      media="(prefers-color-scheme: dark)"
+      sizes="16x16 32x32 48x48 64x64"
+    />
+    <script is:inline>
+      (() => {
+        const updateFavicons = () => {
+          const theme =
+            document.documentElement.dataset.theme ??
+            (window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light');
+          const svg = document.querySelector('#favicon-svg');
+          const lightIco = document.querySelector('#favicon-light-ico');
+          const darkIco = document.querySelector('#favicon-dark-ico');
+
+          if (!(svg instanceof HTMLLinkElement)) return;
+          if (!(lightIco instanceof HTMLLinkElement)) return;
+          if (!(darkIco instanceof HTMLLinkElement)) return;
+
+          svg.href = `/favicon-${theme}.svg`;
+          lightIco.media = theme === 'light' ? 'all' : 'not all';
+          darkIco.media = theme === 'dark' ? 'all' : 'not all';
+        };
+
+        updateFavicons();
+        new MutationObserver(updateFavicons).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-theme'],
+        });
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>

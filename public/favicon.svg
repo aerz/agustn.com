@@ -1,16 +1,69 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <!-- Fraunces 700, outlined from https://github.com/undercasetype/Fraunces (SIL OFL 1.1). -->
   <style>
     .plate { fill: #e5e5e5; }
-    .mark { fill: #171717; }
+    .point { fill: #171717; }
     @media (prefers-color-scheme: dark) {
       .plate { fill: #333; }
-      .mark { fill: #fafafa; }
+      .point { fill: #fafafa; }
     }
   </style>
   <rect class="plate" x="1" y="1" width="30" height="30" rx="6" />
-  <g class="mark" transform="translate(3.52 3.52) scale(.78)">
-    <path d="M5.9 17.77H14.84L14.88 19.71H5.83ZM8.02 25.75Q8.02 26.14 7.75 26.38Q7.49 26.62 6.91 26.62H2.1Q1.53 26.62 1.25 26.38Q0.98 26.15 0.98 25.75Q0.98 25.46 1.12 25.26Q1.27 25.06 1.62 24.87L2.03 24.67Q2.51 24.4 2.77 24Q3.03 23.59 3.34 22.58L7.71 8.9Q7.95 8.12 7.87 7.78Q7.78 7.43 7.24 7.21Q6.82 7.03 6.64 6.8Q6.47 6.57 6.47 6.24Q6.47 5.83 6.75 5.6Q7.02 5.37 7.6 5.37H16.21Q16.79 5.37 17.07 5.6Q17.34 5.83 17.34 6.24Q17.34 6.59 17.16 6.81Q16.98 7.04 16.61 7.19Q16.21 7.34 16.14 7.61Q16.07 7.88 16.26 8.47L20.91 22.81Q21.19 23.7 21.46 24.12Q21.73 24.54 22.19 24.73Q22.69 24.95 22.85 25.17Q23.02 25.39 23.02 25.75Q23.02 26.14 22.74 26.38Q22.47 26.62 21.89 26.62H14.53Q13.95 26.62 13.68 26.38Q13.41 26.14 13.41 25.75Q13.41 25.42 13.58 25.22Q13.76 25.01 14.13 24.87L14.81 24.66Q15.21 24.51 15.17 24.22Q15.13 23.92 14.93 23.27L10.02 7.61L10.59 7.25L5.81 22.26Q5.59 22.96 5.58 23.39Q5.58 23.83 5.84 24.12Q6.11 24.41 6.69 24.69L7.31 24.89Q7.64 25.04 7.83 25.23Q8.02 25.42 8.02 25.75Z" />
-    <circle cx="28.02" cy="23.62" r="3" />
+  <g class="point">
+    <!-- Sparse static points echo the animated sphere on the home page. -->
+    <circle cx="17.68" cy="16.00" r="0.80" fill-opacity="0.86" />
+    <circle cx="13.86" cy="17.96" r="0.80" fill-opacity="0.88" />
+    <circle cx="16.33" cy="12.29" r="0.80" fill-opacity="0.85" />
+    <circle cx="18.67" cy="19.48" r="0.79" fill-opacity="0.86" />
+    <circle cx="11.12" cy="15.14" r="0.88" fill-opacity="0.88" />
+    <circle cx="20.60" cy="13.08" r="0.79" fill-opacity="0.83" />
+    <circle cx="14.47" cy="21.69" r="0.79" fill-opacity="0.85" />
+    <circle cx="13.10" cy="10.41" r="0.80" fill-opacity="0.85" />
+    <circle cx="22.27" cy="18.29" r="0.78" fill-opacity="0.84" />
+    <circle cx="9.51" cy="18.68" r="0.84" fill-opacity="0.85" />
+    <circle cx="19.11" cy="9.35" r="0.78" fill-opacity="0.81" />
+    <circle cx="18.29" cy="23.30" r="0.79" fill-opacity="0.84" />
+    <circle cx="9.14" cy="12.02" r="0.92" fill-opacity="0.85" />
+    <circle cx="24.01" cy="14.24" r="0.78" fill-opacity="0.81" />
+    <circle cx="11.14" cy="22.92" r="0.77" fill-opacity="0.81" />
+    <circle cx="14.88" cy="7.37" r="0.77" fill-opacity="0.80" />
+    <circle cx="22.83" cy="21.75" r="0.86" fill-opacity="0.83" />
+    <circle cx="6.86" cy="16.38" r="0.87" fill-opacity="0.82" />
+    <circle cx="22.63" cy="9.40" r="0.77" fill-opacity="0.78" />
+    <circle cx="15.56" cy="25.54" r="0.76" fill-opacity="0.79" />
+    <circle cx="9.76" cy="8.53" r="0.85" fill-opacity="0.81" />
+    <circle cx="25.83" cy="17.32" r="0.85" fill-opacity="0.80" />
+    <circle cx="7.72" cy="21.76" r="0.76" fill-opacity="0.78" />
+    <circle cx="18.25" cy="6.00" r="0.76" fill-opacity="0.76" />
+    <circle cx="21.17" cy="25.03" r="0.83" fill-opacity="0.79" />
+    <circle cx="5.95" cy="12.79" r="0.89" fill-opacity="0.80" />
+    <circle cx="25.71" cy="11.52" r="0.77" fill-opacity="0.77" />
+    <circle cx="11.82" cy="25.99" r="0.75" fill-opacity="0.74" />
+    <circle cx="12.29" cy="5.69" r="0.75" fill-opacity="0.75" />
+    <circle cx="25.80" cy="21.15" r="0.92" fill-opacity="0.78" />
+    <circle cx="5.18" cy="18.85" r="0.77" fill-opacity="0.75" />
+    <circle cx="22.11" cy="6.49" r="0.74" fill-opacity="0.73" />
+    <circle cx="17.93" cy="27.24" r="0.74" fill-opacity="0.73" />
+    <circle cx="6.90" cy="8.96" r="0.85" fill-opacity="0.75" />
+    <circle cx="27.56" cy="15.04" r="0.88" fill-opacity="0.76" />
+    <circle cx="8.06" cy="24.58" r="0.74" fill-opacity="0.71" />
+    <circle cx="16.06" cy="4.23" r="0.73" fill-opacity="0.70" />
+    <circle cx="23.96" cy="24.78" r="0.88" fill-opacity="0.74" />
+    <circle cx="4.13" cy="14.90" r="0.82" fill-opacity="0.73" />
+    <circle cx="25.55" cy="8.75" r="0.76" fill-opacity="0.71" />
+    <circle cx="13.84" cy="27.86" r="0.73" fill-opacity="0.68" />
+    <circle cx="9.55" cy="5.74" r="0.74" fill-opacity="0.70" />
+    <circle cx="27.74" cy="19.22" r="0.93" fill-opacity="0.73" />
+    <circle cx="5.12" cy="21.58" r="0.72" fill-opacity="0.68" />
+    <circle cx="20.27" cy="4.50" r="0.72" fill-opacity="0.67" />
+    <circle cx="20.64" cy="27.40" r="0.75" fill-opacity="0.68" />
+    <circle cx="4.84" cy="10.71" r="0.83" fill-opacity="0.70" />
+    <circle cx="27.83" cy="12.35" r="0.86" fill-opacity="0.70" />
+    <circle cx="9.72" cy="26.71" r="0.71" fill-opacity="0.65" />
+    <circle cx="13.39" cy="3.84" r="0.71" fill-opacity="0.65" />
+    <circle cx="26.16" cy="23.21" r="0.91" fill-opacity="0.69" />
+    <circle cx="3.62" cy="17.54" r="0.74" fill-opacity="0.66" />
+    <circle cx="24.09" cy="6.49" r="0.70" fill-opacity="0.65" />
+    <circle cx="16.46" cy="28.49" r="0.70" fill-opacity="0.63" />
+    <circle cx="7.23" cy="7.10" r="0.76" fill-opacity="0.65" />
   </g>
 </svg>
