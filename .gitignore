@@ -22,5 +22,8 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
+# local agent context
+.commandcode/
+
 # jetbrains setting folder
 .idea/
