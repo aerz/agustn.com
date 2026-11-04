@@ -1,5 +1,9 @@
 ---
-const year = new Date().getFullYear();
+interface Props {
+  year: number;
+}
+
+const { year } = Astro.props;
 
 const digitColumns = Array.from({ length: 10 }, (_, index) => ({
   cycle: 10 ** (10 - index),
@@ -18,7 +22,8 @@ const digitColumns = Array.from({ length: 10 }, (_, index) => ({
   <button
     type="button"
     class="text-button"
-    aria-label="Show Unix timestamp"
+    aria-label={`${year}. Show Unix timestamp`}
+    data-year={year}
     data-timestamp-button
   >
     <span class="inline-block overflow-hidden align-bottom">
@@ -80,6 +85,7 @@ const digitColumns = Array.from({ length: 10 }, (_, index) => ({
     ).matches;
 
     if (!button || !status) return;
+    const showTimestampLabel = `${button.dataset.year}. Show Unix timestamp`;
 
     let transitionFrame: number | undefined;
     const timers = new Set<number>();
@@ -150,7 +156,7 @@ const digitColumns = Array.from({ length: 10 }, (_, index) => ({
       root.toggleAttribute('data-timestamp-active', false);
       root.toggleAttribute('data-timestamp-interrupted', false);
       root.toggleAttribute('data-timestamp-exiting', false);
-      button.setAttribute('aria-label', 'Show Unix timestamp');
+      button.setAttribute('aria-label', showTimestampLabel);
       status.textContent = 'Showing year';
 
       if (reducedMotion) return;

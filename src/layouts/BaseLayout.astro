@@ -58,6 +58,45 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         document.documentElement.dataset.theme = resolvedTheme;
       })();
     </script>
+    <script is:inline>
+      (() => {
+        // Only same-tab Home → page entries enable the footer sphere reveal.
+        const key = 'agustn.com:last-page-path';
+        const normalizePath = (path) => path.replace(/\/+$/, '') || '/';
+        const currentPath = normalizePath(location.pathname);
+
+        try {
+          const previousPath = sessionStorage.getItem(key);
+          const referrer = document.referrer
+            ? new URL(document.referrer)
+            : null;
+          const cameFromHome =
+            referrer?.origin === location.origin &&
+            normalizePath(referrer.pathname) === '/';
+
+          if (currentPath !== '/' && previousPath === '/' && cameFromHome) {
+            document.documentElement.dataset.footerEntry = 'from-home';
+          } else {
+            delete document.documentElement.dataset.footerEntry;
+          }
+
+          sessionStorage.setItem(key, currentPath);
+        } catch {
+          delete document.documentElement.dataset.footerEntry;
+        }
+
+        // BFCache restores skip this script, so sync the path for the next navigation.
+        window.addEventListener('pageshow', (event) => {
+          if (!event.persisted) return;
+
+          try {
+            sessionStorage.setItem(key, currentPath);
+          } catch {
+            delete document.documentElement.dataset.footerEntry;
+          }
+        });
+      })();
+    </script>
     <link
       id="favicon-svg"
       rel="icon"

@@ -15,8 +15,6 @@ const intro = {
   after: '—and stays a little longer for the details.',
 };
 const description = `${intro.before}${intro.focus}${intro.after}`;
-const inlineLinkClass =
-  'rounded-sm text-foreground decoration-border decoration-[0.5px] underline-offset-4 transition-colors duration-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none';
 ---
 
 <BaseLayout title={title} description={description}>
@@ -59,7 +57,7 @@ const inlineLinkClass =
         <ExternalLink
           href="https://lnkd.in/p/e-Ddy_cu"
           aria-label="Diacrónicas del Software on LinkedIn (opens in a new tab)"
-          class={inlineLinkClass}
+          class="inline-link text-foreground"
         >
           <em>Diacrónicas del Software</em>
         </ExternalLink>
@@ -88,7 +86,7 @@ const inlineLinkClass =
       </h2>
       <p class="mt-4 text-sm/5 text-foreground/75">
         Say hi at{' '}
-        <a href={CONTACT_EMAIL.href} class={inlineLinkClass}>
+        <a href={CONTACT_EMAIL.href} class="inline-link text-foreground">
           {CONTACT_EMAIL.value}
         </a>
       </p>
@@ -97,7 +95,11 @@ const inlineLinkClass =
         {CONTACT_SOCIALS.map(({ label, href }, index) => (
           <>
             {index > 0 && ' and '}
-            <ExternalLink href={href} rel="me" class={inlineLinkClass}>
+            <ExternalLink
+              href={href}
+              rel="me"
+              class="inline-link text-foreground"
+            >
               {label}
             </ExternalLink>
           </>
