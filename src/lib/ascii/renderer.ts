@@ -5,6 +5,91 @@ export type Point = {
   energy: number;
 };
 
+const glyphs = ['·', ':', '+', '*', '#'];
+const textureGlyphs = ['·', ':', '+'];
+
+function getAppearance(
+  point: Point,
+  textureAt: (point: Point, seconds: number) => number,
+  seconds: number,
+) {
+  const texture = textureAt(point, seconds);
+  const position = texture * (textureGlyphs.length - 1);
+  const index = Math.floor(position);
+  const override =
+    point.energy > 0.4
+      ? glyphs[Math.min(4, Math.floor(point.energy * 5))]
+      : undefined;
+
+  return {
+    shade: Math.min(
+      1,
+      point.shade * (0.55 + texture * 0.9) + point.energy * 0.3,
+    ),
+    glyph: override ?? textureGlyphs[index],
+    nextGlyph: override ?? textureGlyphs[Math.min(index + 1, 2)],
+    blend: override ? 0 : position - index,
+    fontScale: 1 + Math.max(0, texture - 0.5) * 1.4,
+  };
+}
+
+function drawPoints(
+  context: CanvasRenderingContext2D,
+  points: Point[],
+  textureAt: (point: Point, seconds: number) => number,
+  seconds: number,
+  pointerX = 120,
+  pointerY = 120,
+) {
+  context.clearRect(0, 0, context.canvas.width, context.canvas.height);
+  context.setTransform(2, 0, 0, 2, 0, 0);
+  context.textAlign = 'center';
+  context.textBaseline = 'middle';
+
+  for (const point of points) {
+    const style = getAppearance(point, textureAt, seconds);
+    const pull = point.energy * 0.12;
+    const x = point.x + (pointerX - point.x) * pull;
+    const y = point.y + (pointerY - point.y) * pull;
+    context.font = `${10 * style.fontScale}px monospace`;
+    // Cross-fade adjacent glyphs so the plasma flows without abrupt swaps.
+    context.globalAlpha = style.shade * (1 - style.blend);
+    context.fillText(style.glyph, x, y);
+    if (style.blend > 0) {
+      context.globalAlpha = style.shade * style.blend;
+      context.fillText(style.nextGlyph, x, y);
+    }
+  }
+}
+
+export function mountStaticFigure(
+  canvas: HTMLCanvasElement,
+  points: Point[],
+  textureAt: (point: Point, seconds: number) => number,
+): (() => void) | undefined {
+  const context = canvas.getContext('2d');
+  if (!context) return;
+
+  const render = () => {
+    context.fillStyle = getComputedStyle(canvas).color;
+    drawPoints(context, points, textureAt, 0);
+  };
+  const mutationObserver = new MutationObserver(render);
+  const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+  mutationObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+  colorScheme.addEventListener('change', render);
+  render();
+
+  return () => {
+    mutationObserver.disconnect();
+    colorScheme.removeEventListener('change', render);
+  };
+}
+
 export function mountFigure(
   canvas: HTMLCanvasElement,
   points: Point[],
@@ -16,8 +101,6 @@ export function mountFigure(
   const viewport = window.matchMedia('(min-width: 48rem)');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
-  const glyphs = ['·', ':', '+', '*', '#'];
-  const textureGlyphs = ['·', ':', '+'];
   let frame = 0;
   let previousTime = 0;
   let pointerX = 120;
@@ -26,37 +109,12 @@ export function mountFigure(
   let disposed = false;
   let color = '';
 
-  const appearance = (point: Point, time: number) => {
-    const texture = textureAt(point, reducedMotion.matches ? 0 : time / 1000);
-    const position = texture * (textureGlyphs.length - 1);
-    const index = Math.floor(position);
-    const override =
-      point.energy > 0.4
-        ? glyphs[Math.min(4, Math.floor(point.energy * 5))]
-        : undefined;
-
-    return {
-      shade: Math.min(
-        1,
-        point.shade * (0.55 + texture * 0.9) + point.energy * 0.3,
-      ),
-      glyph: override ?? textureGlyphs[index],
-      nextGlyph: override ?? textureGlyphs[Math.min(index + 1, 2)],
-      blend: override ? 0 : position - index,
-      fontScale: 1 + Math.max(0, texture - 0.5) * 1.4,
-    };
-  };
-
   const draw = (time: number) => {
     frame = 0;
     if (disposed || document.hidden || !viewport.matches || !inView) return;
 
     const decay = Math.exp(-Math.min(time - previousTime, 64) / 220);
     previousTime = time;
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.setTransform(2, 0, 0, 2, 0, 0);
-    context.textAlign = 'center';
-    context.textBaseline = 'middle';
     context.fillStyle = color;
 
     let active = false;
@@ -64,19 +122,9 @@ export function mountFigure(
       point.energy *= decay;
       if (point.energy < 0.01) point.energy = 0;
       active ||= point.energy > 0;
-      const pull = point.energy * 0.12;
-      const style = appearance(point, time);
-      const x = point.x + (pointerX - point.x) * pull;
-      const y = point.y + (pointerY - point.y) * pull;
-      context.font = `${10 * style.fontScale}px monospace`;
-      // Cross-fade adjacent glyphs so the plasma flows without abrupt swaps.
-      context.globalAlpha = style.shade * (1 - style.blend);
-      context.fillText(style.glyph, x, y);
-      if (style.blend > 0) {
-        context.globalAlpha = style.shade * style.blend;
-        context.fillText(style.nextGlyph, x, y);
-      }
     }
+    const seconds = reducedMotion.matches ? 0 : time / 1000;
+    drawPoints(context, points, textureAt, seconds, pointerX, pointerY);
 
     if (active || !reducedMotion.matches) {
       frame = requestAnimationFrame(draw);
