@@ -1,9 +1,7 @@
 ---
-import { formatDate } from '@lib/formatDate';
 import { getFeaturedPosts } from '@lib/posts';
 import FlyoutPanel, {
   type NavigationAriaCurrent,
-  type PanelItem,
 } from '@components/Navigation/FlyoutPanel.astro';
 
 interface Props {
@@ -21,14 +19,7 @@ const ariaCurrent: NavigationAriaCurrent | undefined =
       ? 'location'
       : undefined;
 
-const items: PanelItem[] = getFeaturedPosts()
-  .filter((post) => post.description)
-  .map((post) => ({
-    href: post.url,
-    label: post.title,
-    meta: formatDate(post.date),
-    description: post.description,
-  }));
+const items = getFeaturedPosts().filter((post) => post.description);
 ---
 
 <FlyoutPanel

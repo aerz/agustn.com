@@ -1,12 +1,7 @@
 ---
 import ChevronDown from '@lucide/astro/icons/chevron-down';
-
-export type PanelItem = {
-  href: string;
-  label: string;
-  meta: string;
-  description?: string;
-};
+import PostCard from '@components/Writing/PostCard.astro';
+import type { Post } from '@lib/posts';
 
 export type NavigationAriaCurrent = 'page' | 'location';
 
@@ -15,10 +10,11 @@ interface Props {
   href: string;
   label: string;
   ariaCurrent?: NavigationAriaCurrent;
-  items: PanelItem[];
+  items: Post[];
 }
 
 const { id, href, label, ariaCurrent, items } = Astro.props;
+const [highlightedPost, ...otherPosts] = items;
 ---
 
 <div
@@ -51,37 +47,22 @@ const { id, href, label, ariaCurrent, items } = Astro.props;
     data-flyout-panel
   >
     <div class="w-full rounded-lg border border-border bg-background p-2 shadow-dropdown">
-      <div class="grid grid-cols-2 gap-x-6">
-        <ul class:list={['space-y-0.5', { 'self-center': items.length === 1 }]}>
-          {items.map((item, itemIndex) => (
+      {highlightedPost && (
+        <PostCard post={highlightedPost} class="px-2 py-2.5" />
+      )}
+
+      {otherPosts.length > 0 && (
+        <ul class="mt-1 space-y-0.5">
+          {otherPosts.map((post) => (
             <li>
-              <a
-                href={item.href}
-                data-featured-item={itemIndex}
-                class:list={[
-                  'row-link',
-                  'flex items-baseline justify-between gap-3 px-2 py-1.5 text-sm text-muted hover:text-foreground',
-                ]}
-              >
-                <span>{item.label}</span>
-                <span class="text-xs">{item.meta}</span>
-              </a>
+              <PostCard
+                post={{ ...post, description: undefined }}
+                class="px-2 py-1.5"
+              />
             </li>
           ))}
         </ul>
-
-        <div>
-          {items.map((item, itemIndex) => (
-            <p
-              data-featured-description={itemIndex}
-              hidden={itemIndex !== 0}
-              class="px-2 py-1.5 text-sm text-pretty text-foreground/75"
-            >
-              {item.description}
-            </p>
-          ))}
-        </div>
-      </div>
+      )}
     </div>
   </div>
 </div>
@@ -112,22 +93,6 @@ const { id, href, label, ariaCurrent, items } = Astro.props;
     } catch {
       // Keep navigation working when storage is unavailable.
     }
-  };
-
-  const getItemIndex = (target: EventTarget | null) => {
-    if (!(target instanceof Element)) return null;
-
-    const item = target.closest<HTMLElement>('[data-featured-item]');
-
-    return item?.dataset.featuredItem ?? null;
-  };
-
-  const syncDescription = (flyout: HTMLElement, index: string) => {
-    flyout
-      .querySelectorAll<HTMLElement>('[data-featured-description]')
-      .forEach((description) => {
-        description.hidden = description.dataset.featuredDescription !== index;
-      });
   };
 
   const setup = (flyouts: HTMLElement[]) => {
@@ -194,22 +159,13 @@ const { id, href, label, ariaCurrent, items } = Astro.props;
         setExpanded(shouldExpand());
       });
 
-      const syncDescriptionFromEvent = (event: Event) => {
-        const index = getItemIndex(event.target);
-
-        if (index !== null) syncDescription(flyout, index);
-      };
-
-      flyout.addEventListener('mouseover', syncDescriptionFromEvent);
-      flyout.addEventListener('focusin', (event) => {
+      flyout.addEventListener('focusin', () => {
         setExpanded(true);
-        syncDescriptionFromEvent(event);
       });
 
       flyout.addEventListener('mouseleave', () => {
         setExpanded(false);
         clearSuppression();
-        syncDescription(flyout, '0');
       });
       flyout.addEventListener('focusout', (event) => {
         if (!flyout.contains(event.relatedTarget as Node | null)) {
