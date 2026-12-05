@@ -1,126 +1,73 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import AsciiFigure from '@components/Home/Ascii/Figure.astro';
-import ChipList from '@components/Chip/List.astro';
+import Avatar from '@components/Home/Avatar.astro';
+import Contributions from '@components/Home/Contributions.astro';
 import ExternalLink from '@components/Links/External.astro';
-import AboutPopover from '@components/Home/AboutPopover.astro';
-import ChevronRight from '@lucide/astro/icons/chevron-right';
 import { CONTACT_EMAIL, CONTACT_SOCIALS } from '@data/contact';
-import { SKILLS } from '@data/skills';
 
 const title = 'Agustín Cisneros';
-const intro = {
-  before: 'Full-stack developer who starts with ',
-  focus: 'the question, not the code',
-  after: '—and stays a little longer for the details.',
-};
-const description = `${intro.before}${intro.focus}${intro.after}`;
+const description =
+  'Full-stack developer. I build web products end to end, mostly in TypeScript. I like small, focused tools—the kind that do one thing well.';
 ---
 
 <BaseLayout title={title} description={description}>
-  <main class="page-container md:grid md:grid-cols-[minmax(0,1fr)_10rem] md:items-start md:gap-x-6">
-    <header class="md:col-start-1">
-      <h1 class="text-2xl font-medium tracking-tight text-balance">
-        Agustín Cisneros
-      </h1>
-      <p class="mt-3 text-base/6 text-pretty dark:text-muted">
-        {intro.before}
-        <strong class="font-medium text-foreground">{intro.focus}</strong>
-        {intro.after}
-        <button
-          type="button"
-          class="group ml-1 inline-flex size-5 cursor-pointer items-center justify-center rounded-sm align-middle text-foreground/75 transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
-          aria-label="Read more about me"
-          aria-controls="about-me"
-          aria-haspopup="dialog"
-          popovertarget="about-me"
-          data-popover-toggle
-        >
-          <ChevronRight
-            class="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-focus-visible:translate-x-0.5 motion-reduce:transition-none"
-            size={14}
-            stroke-width={1.5}
-            aria-hidden="true"
-          />
-        </button>
-      </p>
+  <main class="page-container">
+    <header class="md:grid md:grid-cols-[minmax(0,1fr)_4rem] md:items-start md:gap-x-6">
+      <div class="md:col-start-1 max-w-[32rem]">
+        <h1 class="text-2xl font-medium tracking-tight text-balance">
+          Agustín Cisneros
+        </h1>
+        <p class="mt-3 text-base/6 text-pretty dark:text-muted">
+          Full-stack developer. I build web products end to end, mostly in
+          TypeScript. I like{' '}
+          <strong class="font-medium text-foreground">
+            small, focused tools
+          </strong>
+          —the kind that do one thing well.
+        </p>
+        <p class="mt-6 text-sm/5 text-foreground/75">
+          Say hi at{' '}
+          <a href={CONTACT_EMAIL.href} class="inline-link text-foreground">
+            {CONTACT_EMAIL.value}
+          </a>
+          , or find me on{' '}
+          {CONTACT_SOCIALS.map(({ label, href }, index) => (
+            <>
+              {index > 0 && ' and '}
+              <ExternalLink
+                href={href}
+                rel="me"
+                class="inline-link text-foreground"
+              >
+                {label}
+              </ExternalLink>
+            </>
+          ))}
+          .
+        </p>
+      </div>
+      <Avatar />
     </header>
 
-    <section class="mt-12 md:col-start-1">
+    <section class="mt-12">
       <h2 class="text-xs/4 font-medium tracking-wide text-foreground/65 uppercase">
-        Currently exploring
+        Now
       </h2>
       <p class="mt-4 text-base/6 text-pretty text-foreground/75">
-        How to keep software{' '}
-        <strong class="font-medium text-foreground">simple and clear</strong>,
-        through Go and{' '}
+        I'm reading{' '}
         <ExternalLink
           href="https://lnkd.in/p/e-Ddy_cu"
-          aria-label="Diacrónicas del Software on LinkedIn (opens in a new tab)"
+          aria-label="Diacrónicas del Software on LinkedIn"
           class="inline-link text-foreground"
         >
           <em>Diacrónicas del Software</em>
         </ExternalLink>
-        .
+        . Next: moving my homelab tools from Python to Go—to learn the language
+        and simplify distribution. They're private for now, and mostly exist to
+        keep things running at home.
       </p>
     </section>
 
-    <div class="md:col-start-2 md:row-span-3 md:row-start-1">
-      <AsciiFigure />
-    </div>
-
-    <section class="mt-12 md:col-start-1">
-      <h2 class="text-xs/4 font-medium tracking-wide text-foreground/65 uppercase">
-        Skills
-      </h2>
-      <div class="mt-4 space-y-6">
-        {SKILLS.map((items) => (
-          <ChipList items={items} />
-        ))}
-      </div>
-    </section>
-
-    <section class="mt-12 md:col-start-1">
-      <h2 class="text-xs/4 font-medium tracking-wide text-foreground/65 uppercase">
-        Contact
-      </h2>
-      <p class="mt-4 text-sm/5 text-foreground/75">
-        Say hi at{' '}
-        <a href={CONTACT_EMAIL.href} class="inline-link text-foreground">
-          {CONTACT_EMAIL.value}
-        </a>
-      </p>
-      <p class="mt-3 text-sm/5 text-foreground/75">
-        <span>Or find me on</span>{' '}
-        {CONTACT_SOCIALS.map(({ label, href }, index) => (
-          <>
-            {index > 0 && ' and '}
-            <ExternalLink
-              href={href}
-              rel="me"
-              class="inline-link text-foreground"
-            >
-              {label}
-            </ExternalLink>
-          </>
-        ))}
-        .
-      </p>
-    </section>
+    <Contributions />
   </main>
-  <AboutPopover id="about-me" title="About me">
-    <p class="text-pretty">
-      I'm a software developer with a love for the web, building thoughtful user
-      experiences where every detail matters. As a full-stack developer, I care
-      about every part of the process, taking the time to understand problems,
-      explore ideas, and build lasting solutions through research and hands-on
-      practice.
-    </p>
-    <p class="text-pretty">
-      I've watched technology change how we build, and that keeps me curious.
-      There's always something to learn, question, or try. I'm especially drawn
-      to TypeScript and Go, and to tools that give me the freedom to explore and
-      create, both in my work and in projects of my own.
-    </p>
-  </AboutPopover>
 </BaseLayout>
