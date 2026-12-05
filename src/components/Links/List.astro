@@ -1,7 +1,7 @@
 ---
 import ExternalLink from '@components/Links/External.astro';
 import Tooltip from '@components/Tooltip/Tooltip.astro';
-import Unlink from '@lucide/astro/icons/unlink';
+import LinkOff from '@lucide/astro/icons/link-off';
 import type { Bookmark } from '@data/links';
 
 interface Props {
@@ -69,7 +69,7 @@ const listClass = '-mx-2 space-y-0.5';
   <ul data-flat-list hidden class:list={listClass}></ul>
 
   <div data-empty hidden class="flex h-8 items-center gap-2 text-muted">
-    <Unlink size={16} stroke-width={1.5} aria-hidden="true" />
+    <LinkOff size={16} stroke-width={1.5} aria-hidden="true" />
     <p class="text-sm">No links found.</p>
   </div>
 </div>
