@@ -26,6 +26,8 @@
     oklch(0.577 0.245 27.325),
     oklch(0.704 0.191 22.216)
   );
+  --text-xxs: 0.6875rem;
+  --text-xxs--line-height: 1rem;
   --shadow-dropdown:
     0px 3.6px 9.4px light-dark(rgb(0 0 0 / 6.3%), rgb(0 0 0 / 9.5%)),
     0px 1.3px 20.6px light-dark(rgb(0 0 0 / 4.1%), rgb(0 0 0 / 6.2%));
