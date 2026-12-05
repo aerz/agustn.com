@@ -1,14 +1,18 @@
 ---
 interface Props {
   class?: string;
+  multiline?: boolean;
 }
 
-const { class: className } = Astro.props;
+const { class: className, multiline = false } = Astro.props;
 ---
 
 <span
   class:list={[
-    'pointer-events-none absolute z-20 rounded-md bg-foreground px-2 py-1 text-xxs whitespace-nowrap text-background shadow-dropdown opacity-0 transition-opacity duration-100 motion-reduce:transition-none',
+    'pointer-events-none absolute z-20 rounded-md bg-foreground px-2 py-1 text-xxs text-background shadow-dropdown opacity-0 transition-opacity duration-100 motion-reduce:transition-none',
+    multiline
+      ? 'max-w-[min(20rem,calc(100vw-2rem))] whitespace-normal text-pretty leading-snug'
+      : 'whitespace-nowrap',
     className,
   ]}
   data-tooltip-panel

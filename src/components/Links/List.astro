@@ -1,5 +1,6 @@
 ---
 import ExternalLink from '@components/Links/External.astro';
+import Tooltip from '@components/Tooltip/Tooltip.astro';
 import Unlink from '@lucide/astro/icons/unlink';
 import type { Bookmark } from '@data/links';
 
@@ -44,16 +45,20 @@ const listClass = '-mx-2 space-y-0.5';
               data-category={bookmark.category}
               data-tags={bookmark.tags.join(' ')}
               data-search={getSearchText(bookmark)}
+              class="relative"
             >
               <ExternalLink
                 href={bookmark.url}
-                title={bookmark.description}
+                aria-label={`${domain} — ${bookmark.description} (opens in a new tab)`}
                 class="group w-full px-2 py-1.5 text-sm text-foreground/75 transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
               >
                 <span class="min-w-0 truncate decoration-border decoration-[0.5px] underline-offset-4 group-hover:underline">
                   {domain}
                 </span>
               </ExternalLink>
+              <Tooltip multiline class="top-full left-0 mt-1">
+                {bookmark.description}
+              </Tooltip>
             </li>
           );
         })}
@@ -68,3 +73,52 @@ const listClass = '-mx-2 space-y-0.5';
     <p class="text-sm">No links found.</p>
   </div>
 </div>
+
+<script>
+  const hideTooltips = (root: HTMLElement) => {
+    root
+      .querySelectorAll<HTMLElement>('[data-tooltip-panel]')
+      .forEach((tooltip) => {
+        tooltip.style.opacity = '0';
+      });
+  };
+
+  const setup = (root: HTMLElement) => {
+    if (root.dataset.tooltipsInitialized === 'true') return;
+
+    root.dataset.tooltipsInitialized = 'true';
+
+    const showTooltip = (root: HTMLElement, item: HTMLElement) => {
+      hideTooltips(root);
+
+      const tooltip = item.querySelector<HTMLElement>('[data-tooltip-panel]');
+
+      if (tooltip) tooltip.style.opacity = '1';
+    };
+
+    root.querySelectorAll<HTMLElement>('[data-bookmark]').forEach((item) => {
+      const link = item.querySelector<HTMLAnchorElement>('a');
+
+      if (!link) return;
+
+      item.addEventListener('pointerenter', () => showTooltip(root, item));
+      item.addEventListener('pointerleave', () => hideTooltips(root));
+      link.addEventListener('focus', () => {
+        if (link.matches(':focus-visible')) showTooltip(root, item);
+      });
+      link.addEventListener('blur', () => hideTooltips(root));
+      link.addEventListener('click', () => hideTooltips(root));
+    });
+
+    window.addEventListener('pageshow', () => hideTooltips(root));
+  };
+
+  const initialize = () => {
+    document
+      .querySelectorAll<HTMLElement>('[data-bookmarks]')
+      .forEach((root) => setup(root));
+  };
+
+  initialize();
+  document.addEventListener('astro:page-load', initialize);
+</script>
