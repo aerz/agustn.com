@@ -1,0 +1,27 @@
+---
+import lightMask from '@assets/avatar-mask-light.png?url';
+import darkMask from '@assets/avatar-mask-dark.png?url';
+import Tooltip from '@components/Tooltip/Tooltip.astro';
+import { CONTACT_GITHUB } from '@data/contact';
+---
+
+<a
+  href={CONTACT_GITHUB.href}
+  target="_blank"
+  rel="me noopener noreferrer"
+  aria-label="Agustín Cisneros on GitHub (opens in a new tab)"
+  class="group relative hidden size-16 shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent md:col-start-2 md:row-start-1 md:block"
+>
+  <span
+    class="absolute inset-0 rounded-full bg-foreground mask-(--avatar-mask-light) mask-cover mask-no-repeat dark:mask-(--avatar-mask-dark)"
+    style={{
+      '--avatar-mask-light': `url("${lightMask}")`,
+      '--avatar-mask-dark': `url("${darkMask}")`,
+    }}
+    aria-hidden="true"
+  ></span>
+
+  <Tooltip class="right-0 bottom-full mb-2 group-hover:opacity-100 group-focus-visible:opacity-100">
+    Check out my GitHub
+  </Tooltip>
+</a>
