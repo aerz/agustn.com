@@ -5,19 +5,18 @@ import { siteMetadata } from '@lib/siteMetadata';
 ---
 
 <footer
-  class="page-container mt-14 flex items-center justify-between pb-8 text-xxs text-muted"
+  class="page-container mt-14 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 pb-8 text-xxs text-muted"
   data-footer
 >
-  <div class="flex flex-col items-start gap-y-1">
-    <ExternalLink
-      href="https://github.com/aerz/agustn.com/commits/main/"
-      class="text-button inline-link"
-    >
-      {siteMetadata.commitCount} commits
-    </ExternalLink>
-    <p class="flex items-baseline justify-start gap-x-1 text-left">
-      <span data-footer-date-prefix>Updated {siteMetadata.updatedMonth}</span>
-      <EasterEgg year={siteMetadata.updatedYear} />
-    </p>
-  </div>
+  <ExternalLink
+    href="https://github.com/aerz/agustn.com/commits/main/"
+    class="text-button inline-link"
+  >
+    {siteMetadata.commitCount} commits
+  </ExternalLink>
+  <span aria-hidden="true">·</span>
+  <p class="flex items-baseline gap-x-1">
+    <span data-footer-date-prefix>Updated {siteMetadata.updatedMonth}</span>
+    <EasterEgg year={siteMetadata.updatedYear} />
+  </p>
 </footer>
