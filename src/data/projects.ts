@@ -50,10 +50,11 @@ export const PROJECTS: Project[] = [
     slug: 'octarine-raycast',
     title: 'Octarine Raycast',
     url: 'https://github.com/aerz/octarine-raycast',
-    description: 'Search Octarine notes and attachments from Raycast.',
+    description:
+      'A Raycast extension that searches Octarine notes and attachments.',
     stack: ['TypeScript', 'React', 'Node.js'],
     about:
-      'Octarine is my favorite note-taking app, and Raycast is my default launcher on macOS. There was no extension connecting the two yet, so I built one to make finding a note as quick as launching an app. The extension brings notes and attachments from every workspace into the launcher’s familiar search interface.',
+      'Octarine is my favorite note-taking app, and Raycast is my default launcher on macOS. No extension connected the two apps yet, so I built one. Now I can find a note as quickly as I launch an app. The extension searches notes and attachments from every workspace inside Raycast.',
     images: [
       {
         original: octarineSearchPreview,
@@ -74,14 +75,15 @@ export const PROJECTS: Project[] = [
     slug: 'kaygan',
     title: 'Kaygan',
     url: 'https://github.com/aerz/Kaygan.app',
-    description: 'A macOS app for a smoother, more natural mouse experience.',
+    description:
+      'A macOS app that adjusts mouse scrolling and side-button navigation.',
     stack: ['Swift'],
     about:
-      'I wanted more control over how a regular mouse behaves on macOS. The tools I found were often broader than I needed, received little maintenance, or felt closer to scripts than complete apps. I built Kaygan as a focused alternative.',
+      'I wanted more control over how a regular mouse behaves on macOS. The tools I found often did more than I needed, received little maintenance, or felt like scripts more than complete apps. I built Kaygan as a focused alternative.',
     images: [
       {
         original: kayganScrolling,
-        alt: 'Scrolling settings with mouse button detection, speed and direction controls',
+        alt: 'Scrolling settings for mouse button detection, speed, and direction',
       },
       {
         original: kayganNavigation,
