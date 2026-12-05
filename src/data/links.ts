@@ -1,4 +1,5 @@
-type BookmarkCategory = 'Personal' | 'Design' | 'Development' | 'Misc';
+type BookmarkCategory =
+  'People' | 'Design' | 'Development' | 'Curiosities' | 'Tools';
 
 export type Bookmark = {
   title: string;
@@ -9,284 +10,200 @@ export type Bookmark = {
 };
 
 export const BOOKMARKS: Bookmark[] = [
+  // People
   {
-    title: 'Brian Lovin',
-    url: 'https://brianlovin.com',
+    title: 'Amelia Wattenberger',
+    url: 'https://wattenberger.com',
     description:
-      'Product designer sharing notes on craft, tools, and software design.',
-    category: 'Personal',
-    tags: ['design', 'product'],
-  },
-  {
-    title: 'Rauno Freiberg',
-    url: 'https://rauno.me',
-    description:
-      'Interaction design and interface experiments from a Vercel design engineer.',
-    category: 'Personal',
-    tags: ['design', 'engineering'],
-  },
-  {
-    title: 'Emil Kowalski',
-    url: 'https://emilkowal.ski',
-    description:
-      'Notes on interface animation, interaction design, and frontend craft.',
-    category: 'Personal',
-    tags: ['design', 'animation'],
-  },
-  {
-    title: 'Paco Coursey',
-    url: 'https://paco.me',
-    description:
-      'Design engineer working on interfaces, typography, and tooling.',
-    category: 'Personal',
-    tags: ['design', 'engineering'],
-  },
-  {
-    title: 'Lee Robinson',
-    url: 'https://leerob.com',
-    description:
-      'Essays on developer experience, career growth, and building for the web.',
-    category: 'Personal',
-    tags: ['career', 'engineering'],
-  },
-  {
-    title: 'Julian Lehr',
-    url: 'https://julian.digital',
-    description:
-      'Product strategy essays on interfaces, attention, and digital products.',
-    category: 'Personal',
-    tags: ['product', 'writing'],
-  },
-  {
-    title: 'Jhey Tompkins',
-    url: 'https://jhey.dev',
-    description:
-      'Creative coding experiments with CSS, animation, and web APIs.',
-    category: 'Personal',
-    tags: ['css', 'animation'],
-  },
-  {
-    title: 'shadcn',
-    url: 'https://shadcn.com',
-    description:
-      'Design engineer behind shadcn/ui sharing components and interface patterns.',
-    category: 'Personal',
-    tags: ['open-source', 'engineering'],
-  },
-  {
-    title: 'Guillermo Rauch',
-    url: 'https://rauchg.com',
-    description: 'Vercel CEO writing about the web, AI, and product velocity.',
-    category: 'Personal',
-    tags: ['engineering', 'product'],
-  },
-  {
-    title: 'Evil Rabbit',
-    url: 'https://evilrabbit.com',
-    description:
-      'Design engineering, brand, and interface details from Vercel.',
-    category: 'Personal',
-    tags: ['design', 'engineering'],
-  },
-  {
-    title: 'Thomas Ricouard',
-    url: 'https://dimillian.app',
-    description:
-      'Independent developer building AI-powered apps and open source tools.',
-    category: 'Personal',
-    tags: ['engineering', 'ai'],
-  },
-  {
-    title: 'Godly',
-    url: 'https://godly.website',
-    description:
-      'Curated gallery of astronomically good web design inspiration.',
-    category: 'Design',
-    tags: ['inspiration', 'design'],
-  },
-  {
-    title: 'Design Loom',
-    url: 'https://designloom.co',
-    description:
-      'A curated collection of the best-designed websites and products.',
-    category: 'Design',
-    tags: ['inspiration', 'design'],
-  },
-  {
-    title: 'Glaze',
-    url: 'https://glaze.design',
-    description:
-      'Desktop app for designing and shipping custom interface styles.',
-    category: 'Design',
-    tags: ['design', 'tools'],
-  },
-  {
-    title: 'Jason Yuan',
-    url: 'https://jasonyuan.design',
-    description:
-      'Product design portfolio exploring interfaces and AI-native products.',
-    category: 'Design',
-    tags: ['design', 'product'],
-  },
-  {
-    title: 'Mahlke',
-    url: 'https://mahlke.design',
-    description:
-      'Design essays and resources about interface design and Figma workflows.',
-    category: 'Design',
+      'Essays and experiments about interfaces, data, and AI. Many of them are interactive.',
+    category: 'People',
     tags: ['design', 'writing'],
   },
   {
-    title: 'Devouring Details',
-    url: 'https://devouringdetails.com',
+    title: 'Carlos Vaz',
+    url: 'https://carlosvaz.com',
     description:
-      'An in-depth course on interaction design and interface details.',
-    category: 'Design',
-    tags: ['design', 'reading'],
+      'Notes on NixOS, macOS, and self-hosting. He prefers declarative configurations.',
+    category: 'People',
+    tags: ['infrastructure', 'writing'],
   },
   {
-    title: 'Spotted in Prod',
-    url: 'https://spottedinprod.com',
-    description: 'Catalog of interaction patterns spotted in production apps.',
+    title: 'Bruno Schaatsbergen',
+    url: 'https://bschaatsbergen.com',
+    description:
+      'Working notes on infrastructure, containers, and networking. He likes to know how systems work.',
+    category: 'People',
+    tags: ['engineering', 'infrastructure'],
+  },
+  {
+    title: 'Protesilaos Stavrou',
+    url: 'https://protesilaos.com',
+    description:
+      'Essays on Emacs, typography, and free software. He also writes about life.',
+    category: 'People',
+    tags: ['emacs', 'design'],
+  },
+
+  // Design
+  {
+    title: 'Butterick’s Practical Typography',
+    url: 'https://practicaltypography.com',
+    description:
+      'Butterick’s book on typography. It explains the rules with strong opinions and examples.',
+    category: 'Design',
+    tags: ['typography', 'reading'],
+  },
+  {
+    title: 'LOADMORE',
+    url: 'https://loadmo.re',
+    description:
+      'A collection of mobile websites that ignore the usual patterns.',
     category: 'Design',
     tags: ['design', 'inspiration'],
   },
   {
-    title: 'Bauhaus Clock',
-    url: 'https://bauhausclock.com',
-    description:
-      'A playful clock experiment inspired by Bauhaus design and motion.',
+    title: 'Color Leap',
+    url: 'https://colorleap.app',
+    description: '180 color palettes from the last 4,000 years.',
     category: 'Design',
-    tags: ['design', 'animation'],
+    tags: ['color', 'history'],
   },
   {
-    title: 'Fonts In Use',
-    url: 'https://fontsinuse.com',
-    description: 'An independent archive of typography in real-world design.',
+    title: 'Kermit',
+    url: 'https://www.kermit-font.com',
+    description:
+      'A typeface from the Dutch foundry Underware that you can write by hand.',
     category: 'Design',
-    tags: ['typography', 'inspiration'],
+    tags: ['typography', 'fonts'],
   },
   {
-    title: 'Animations.dev',
-    url: 'https://animations.dev',
+    title: 'The Monospace Web',
+    url: 'https://owickstrom.github.io/the-monospace-web',
     description:
-      'Course on web animation by Emil Kowalski with practical patterns.',
+      'A minimalist web experiment that uses a monospace grid for everything.',
+    category: 'Design',
+    tags: ['design', 'web'],
+  },
+
+  // Development
+  {
+    title: 'Crafting Interpreters',
+    url: 'https://craftinginterpreters.com',
+    description:
+      'A free book that teaches you to build two interpreters, one in Java and one in C.',
     category: 'Development',
-    tags: ['animation', 'web'],
+    tags: ['programming', 'reading'],
   },
   {
-    title: 'Making Software',
-    url: 'https://makingsoftware.com',
-    description: 'Interviews and essays about how great software gets built.',
+    title: 'Explained from First Principles',
+    url: 'https://explained-from-first-principles.com',
+    description:
+      'Detailed explanations of everyday technology, such as email and cryptography.',
     category: 'Development',
-    tags: ['engineering', 'productivity'],
+    tags: ['engineering', 'reading'],
   },
   {
-    title: 'shadcn/ui',
-    url: 'https://ui.shadcn.com',
-    description:
-      'Accessible, customizable components built with Radix and Tailwind.',
+    title: 'Two-Bit History',
+    url: 'https://twobithistory.org',
+    description: 'Essays about the technical history of computing.',
     category: 'Development',
-    tags: ['engineering', 'open-source'],
+    tags: ['history', 'reading'],
   },
   {
-    title: 'Linear',
-    url: 'https://linear.app',
-    description:
-      'Issue tracking and project planning tool with a focus on speed.',
+    title: 'Graphical Linear Algebra',
+    url: 'https://graphicallinearalgebra.net',
+    description: 'A blog that explains linear algebra with diagrams.',
     category: 'Development',
-    tags: ['product', 'design'],
+    tags: ['math', 'reading'],
   },
   {
-    title: 'Craft',
-    url: 'https://craft.do',
-    description: 'Documents and notes app for writing, planning, and sharing.',
+    title: 'Visualizing Algorithms',
+    url: 'https://bost.ocks.org/mike/algorithms/',
+    description:
+      'An interactive essay by Mike Bostock about algorithms and how to visualize them.',
     category: 'Development',
-    tags: ['productivity', 'tools'],
+    tags: ['engineering', 'visualization'],
   },
+
+  // Curiosities
   {
-    title: 'Resend',
-    url: 'https://resend.com',
-    description: 'Email API for developers with a modern developer experience.',
-    category: 'Development',
-    tags: ['engineering', 'tools'],
-  },
-  {
-    title: 'Liveblocks',
-    url: 'https://liveblocks.io',
+    title: 'Infinite Mac',
+    url: 'https://infinitemac.org',
     description:
-      'Collaborative experiences toolkit for building multiplayer products.',
-    category: 'Development',
-    tags: ['engineering', 'web'],
+      'A classic Macintosh that runs in your browser. It comes with software and games.',
+    category: 'Curiosities',
+    tags: ['retro', 'internet'],
   },
   {
-    title: 'OpenAI',
-    url: 'https://openai.com',
+    title: 'Marginalia Search',
+    url: 'https://marginalia-search.com',
     description:
-      'Research and products for building with artificial intelligence.',
-    category: 'Development',
-    tags: ['ai', 'product'],
+      'An independent search engine for small websites with real content.',
+    category: 'Curiosities',
+    tags: ['internet', 'search'],
   },
   {
-    title: 'Liquid Glass',
-    url: 'https://liquid-glass.maxrovensky.com',
+    title: 'Every Noise at Once',
+    url: 'https://everynoise.com',
+    description: 'A clickable map of thousands of music genres.',
+    category: 'Curiosities',
+    tags: ['music', 'internet'],
+  },
+  {
+    title: 'Where in Warcraft?',
+    url: 'https://www.whereinwarcraft.net',
     description:
-      "A CSS experiment recreating Apple's liquid glass material on the web.",
-    category: 'Development',
-    tags: ['css', 'inspiration'],
+      'A game that drops you somewhere in World of Warcraft and asks you to guess where you are.',
+    category: 'Curiosities',
+    tags: ['games', 'internet'],
   },
   {
-    title: 'CSS-Tricks',
-    url: 'https://css-tricks.com',
+    title: 'The Finer Gifs Club',
+    url: 'https://thefinergifs.club',
     description:
-      'Articles, guides, and snippets about CSS and frontend development.',
-    category: 'Development',
-    tags: ['css', 'reading'],
+      'Gifs from The Office, tagged so you can find the right reaction.',
+    category: 'Curiosities',
+    tags: ['humor', 'internet'],
   },
   {
-    title: 'Paul Graham',
-    url: 'https://paulgraham.com',
-    description: 'Essays on startups, programming, and how to think clearly.',
-    category: 'Misc',
-    tags: ['writing', 'reading'],
-  },
-  {
-    title: 'Nat Friedman',
-    url: 'https://nat.org',
+    title: 'I Drank Every Cocktail',
+    url: 'https://aaronson.org/blog/i-drank-every-cocktail',
     description:
-      'Investor and former GitHub CEO writing about AI and technology.',
-    category: 'Misc',
-    tags: ['ai', 'reading'],
+      'Adam Aaronson drank every cocktail on the official IBA list. He wrote about what happened.',
+    category: 'Curiosities',
+    tags: ['food', 'reading'],
   },
   {
-    title: 'Mitul Shah',
-    url: 'https://mitul.ca',
+    title: 'Pwnagotchi',
+    url: 'https://pwnagotchi.ai',
     description:
-      'Product designer and engineer sharing work and interface experiments.',
-    category: 'Misc',
-    tags: ['design', 'engineering'],
+      'A Raspberry Pi that learns to capture Wi-Fi handshakes. It shows its mood on an e-ink screen.',
+    category: 'Curiosities',
+    tags: ['hardware', 'security'],
   },
+
+  // Tools
   {
-    title: 'Ryo Lu',
-    url: 'https://os.ryo.lu',
+    title: 'Tiny Tools',
+    url: 'https://tinytools.directory',
     description:
-      'Designer at Cursor building operating-system-like web experiences.',
-    category: 'Misc',
-    tags: ['design', 'tools'],
+      'A list of small, free tools for making things. Many are experimental.',
+    category: 'Tools',
+    tags: ['tools', 'inspiration'],
   },
   {
-    title: 'MDN Web Docs',
-    url: 'https://developer.mozilla.org',
+    title: 'ValiDrive',
+    url: 'https://www.grc.com/validrive.htm',
+    description: 'It finds fake USB drives by measuring their real capacity.',
+    category: 'Tools',
+    tags: ['hardware', 'tools'],
+  },
+  {
+    title: 'Use plain text email',
+    url: 'https://useplaintext.email',
     description:
-      'Reference documentation for web standards, HTML, CSS, and JavaScript.',
-    category: 'Misc',
-    tags: ['web', 'reading'],
-  },
-  {
-    title: 'GitHub',
-    url: 'https://github.com',
-    description: 'Platform for hosting, reviewing, and collaborating on code.',
-    category: 'Misc',
-    tags: ['tools', 'open-source'],
+      'It explains why plain-text email is useful and lists clients that support it.',
+    category: 'Tools',
+    tags: ['email', 'tools'],
   },
 ];
