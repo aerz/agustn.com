@@ -12,6 +12,7 @@
     "dev": "astro dev",
     "check": "astro check",
     "format": "prettier . --write",
+    "generate:avatar": "node scripts/avatar-mask.mjs",
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro"
