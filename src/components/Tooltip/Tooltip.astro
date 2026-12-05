@@ -1,0 +1,20 @@
+---
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<span
+  class:list={[
+    'pointer-events-none absolute z-20 rounded-md bg-foreground px-2 py-1 text-xxs whitespace-nowrap text-background shadow-dropdown opacity-0 transition-opacity duration-100 motion-reduce:transition-none',
+    className,
+  ]}
+  data-tooltip-panel
+  aria-hidden="true"
+>
+  <span data-tooltip-text>
+    <slot />
+  </span>
+</span>
