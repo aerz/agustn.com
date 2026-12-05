@@ -166,18 +166,6 @@ html {
   }
 }
 
-:root[data-footer-entry='from-home']
-  [data-ascii-shape='mini-sphere'][data-initialized='true'] {
-  animation: reveal var(--motion-duration) var(--ease-out-quart) 300ms both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  :root[data-footer-entry='from-home']
-    [data-ascii-shape='mini-sphere'][data-initialized='true'] {
-    animation-name: reveal-fade;
-  }
-}
-
 [data-footer]:has([data-timestamp-active]) [data-footer-date-prefix] {
   display: none;
 }

@@ -1,10 +1,7 @@
 ---
 import EasterEgg from '@components/Footer/EasterEgg.astro';
-import MiniSphere from '@components/Footer/MiniSphere.astro';
 import ExternalLink from '@components/Links/External.astro';
 import { siteMetadata } from '@lib/siteMetadata';
-
-const isHome = Astro.url.pathname === '/';
 ---
 
 <footer
@@ -23,5 +20,4 @@ const isHome = Astro.url.pathname === '/';
       <EasterEgg year={siteMetadata.updatedYear} />
     </p>
   </div>
-  {!isHome && <MiniSphere />}
 </footer>
