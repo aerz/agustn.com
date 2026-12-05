@@ -1,5 +1,7 @@
 const email = 'hello@agustn.com';
 
+export const GITHUB_USERNAME = 'aerz';
+
 export const CONTACT_EMAIL = {
   value: email,
   href: `mailto:${email}`,
@@ -7,7 +9,7 @@ export const CONTACT_EMAIL = {
 
 export const CONTACT_GITHUB = {
   label: 'GitHub',
-  href: 'https://github.com/aerz',
+  href: `https://github.com/${GITHUB_USERNAME}`,
 };
 
 const contactX = {
