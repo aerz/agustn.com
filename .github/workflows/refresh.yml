@@ -1,0 +1,24 @@
+name: Refresh production
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  refresh:
+    name: Trigger production deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Dispatch deploy workflow
+        run: |
+          gh api --method POST \
+            "repos/${{ github.repository }}/actions/workflows/deploy.yml/dispatches" \
+            -f ref=deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
