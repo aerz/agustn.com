@@ -9,7 +9,7 @@
   in {
     devShells = forEachSystem (system: let
       pkgs = import nixpkgs {inherit system;};
-      pnpm = pkgs.pnpm_11.override {nodejs-slim = pkgs.nodejs-slim_24;};
+      pnpm = pkgs.pnpm_12;
     in {
       default = pkgs.mkShellNoCC {
         packages = [

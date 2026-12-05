@@ -4,7 +4,7 @@
   "type": "module",
   "version": "0.0.1",
   "license": "GPL-3.0-or-later",
-  "packageManager": "pnpm@11.25.0",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=22.12.0"
   },
