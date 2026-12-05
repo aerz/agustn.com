@@ -13,3 +13,14 @@ pnpm dev
 ```
 
 [direnv](https://direnv.net) is optional. Run `direnv allow` instead of entering the Nix shell manually.
+
+## Commands
+
+| Command                | Description                         |
+| ---------------------- | ----------------------------------- |
+| `pnpm dev`             | Start the dev server                |
+| `pnpm build`           | Type-check and build for production |
+| `pnpm preview`         | Preview the production build        |
+| `pnpm check`           | Run Astro type checks               |
+| `pnpm format`          | Format with Prettier                |
+| `pnpm generate:avatar` | Generate the avatar masks           |
