@@ -55,7 +55,7 @@ import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
 
       navigation.style.setProperty(
         '--menu-top',
-        `${Math.round(bar.getBoundingClientRect().bottom)}px`,
+        `${Math.round(Math.max(0, bar.getBoundingClientRect().bottom))}px`,
       );
     };
 
@@ -217,7 +217,8 @@ import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
       align-items: stretch;
       justify-content: flex-start;
       gap: 0;
-      padding: 1.5rem 0 2rem;
+      /* Align first link baseline with h1 */
+      padding: 1.0625rem 0 2rem;
       overflow-y: auto;
       overscroll-behavior: contain;
       background: var(--color-background);

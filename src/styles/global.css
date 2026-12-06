@@ -156,7 +156,7 @@ html {
 
 @media (width < 48rem) {
   html {
-    scroll-padding-top: 4.5rem;
+    scroll-padding-top: 1rem;
   }
 }
 
