@@ -8,6 +8,10 @@ astro dev --background
 
 Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
 
+## Code style
+
+Code and comments in English; inline comments brief, no trailing period; file headers may be detailed
+
 ## Documentation
 
 Full documentation: https://docs.astro.build
