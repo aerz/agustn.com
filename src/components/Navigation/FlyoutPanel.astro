@@ -17,10 +17,7 @@ const { id, href, label, ariaCurrent, items } = Astro.props;
 const [highlightedPost, ...otherPosts] = items;
 ---
 
-<div
-  class="flex items-center self-stretch max-md:w-full max-md:flex-col max-md:items-stretch"
-  data-navigation-flyout
->
+<div class="flex items-center self-stretch" data-navigation-flyout>
   <a
     href={href}
     aria-current={ariaCurrent}
