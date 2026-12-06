@@ -1,0 +1,48 @@
+---
+import GithubIcon from '@assets/logos/github.svg';
+import RaycastIcon from '@assets/logos/raycast.svg';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import type { ProjectLink } from '@data/projects';
+
+interface Props {
+  items: ProjectLink[];
+}
+
+const { items } = Astro.props;
+const icons = {
+  github: GithubIcon,
+  raycast: RaycastIcon,
+};
+---
+
+<ul class="space-y-2">
+  {items.map((link) => {
+    const Icon = icons[link.icon];
+
+    return (
+      <li>
+        <a
+          href={link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open ${link.name} (opens in new tab)`}
+          class="group inline-flex items-center gap-1.5 rounded-sm text-foreground/75 transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
+        >
+          <span class="relative size-4 shrink-0" aria-hidden="true">
+            <span class="absolute inset-0 transition-[opacity,translate] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-0 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:opacity-0 motion-reduce:transition-none">
+              <Icon class="size-4" />
+            </span>
+            <ArrowUpRight
+              class="absolute inset-0 m-auto size-3.5 -translate-x-0.5 translate-y-0.5 text-muted opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none"
+              size={14}
+              stroke-width={1.5}
+            />
+          </span>
+          <span class="decoration-border decoration-[0.5px] underline-offset-4 group-hover:underline group-focus-visible:underline">
+            {link.name}
+          </span>
+        </a>
+      </li>
+    );
+  })}
+</ul>

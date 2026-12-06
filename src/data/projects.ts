@@ -13,10 +13,17 @@ export type ProjectImage = {
   fit?: 'cover' | 'contain';
 };
 
+export type ProjectLink = {
+  name: string;
+  url: string;
+  icon: 'github' | 'raycast';
+};
+
 export type Project = {
   slug: string;
   title: string;
   url: string;
+  availableOn?: ProjectLink[];
   description: string;
   stack: Tech[];
   about?: string;
@@ -50,6 +57,13 @@ export const PROJECTS: Project[] = [
     slug: 'octarine-raycast',
     title: 'Octarine Raycast',
     url: 'https://github.com/aerz/octarine-raycast',
+    availableOn: [
+      {
+        name: 'Raycast Store',
+        url: 'https://www.raycast.com/aerz/octarine',
+        icon: 'raycast',
+      },
+    ],
     description:
       'A Raycast extension that searches Octarine notes and attachments.',
     stack: ['TypeScript', 'React', 'Node.js'],

@@ -1,16 +1,28 @@
 ---
-import GithubIcon from '@assets/logos/github.svg';
-import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import ChipList from '@components/Chip/List.astro';
+import Links from '@components/Projects/Links.astro';
 import ProjectGallery from '@components/Projects/Gallery.astro';
-import type { Project } from '@data/projects';
+import type { Project, ProjectLink } from '@data/projects';
 
 interface Props {
   project: Project;
 }
 
 const { project } = Astro.props;
-const { about, images, platform } = project;
+const {
+  about,
+  availableOn = [],
+  description,
+  images,
+  platform,
+  stack,
+  title,
+  url,
+} = project;
+const links: ProjectLink[] = [
+  { name: 'GitHub', url, icon: 'github' },
+  ...availableOn,
+];
 ---
 
 <header>
@@ -21,14 +33,14 @@ const { about, images, platform } = project;
     <span aria-hidden="true" class="text-muted">
       /
     </span>
-    <span>{project.title}</span>
+    <span>{title}</span>
   </h1>
-  <p class="mt-3 text-pretty text-muted">{project.description}</p>
+  <p class="mt-3 text-pretty text-muted">{description}</p>
 </header>
 
 {images.length > 0 && (
   <div class="mt-8">
-    <ProjectGallery title={project.title} images={images} />
+    <ProjectGallery title={title} images={images} />
   </div>
 )}
 
@@ -44,11 +56,7 @@ const { about, images, platform } = project;
     </>
   )}
   <dl
-    class:list={[
-      'grid gap-6 text-sm',
-      platform && 'sm:grid-cols-[2fr_3fr]',
-      about && 'mt-6',
-    ]}
+    class:list={['grid gap-6 text-sm sm:grid-cols-[2fr_3fr]', about && 'mt-6']}
   >
     {platform && (
       <div>
@@ -59,30 +67,14 @@ const { about, images, platform } = project;
     <div>
       <dt class="text-xs text-muted">Built with</dt>
       <dd class="mt-2">
-        <ChipList items={project.stack} />
+        <ChipList items={stack} />
+      </dd>
+    </div>
+    <div>
+      <dt class="text-xs text-muted">Available on</dt>
+      <dd class="mt-2">
+        <Links items={links} />
       </dd>
     </div>
   </dl>
-  <div class="mt-6 text-sm">
-    <h3 class="text-xs text-muted">Source code</h3>
-    <a
-      href={project.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label="View on GitHub (opens in new tab)"
-      class="group mt-2 inline-flex items-center gap-1.5 rounded-sm text-foreground/75 transition-colors duration-200 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent motion-reduce:transition-none"
-    >
-      <span class="relative size-4 shrink-0" aria-hidden="true">
-        <GithubIcon class="absolute inset-0 size-4 transition-[opacity,translate] duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-0 group-focus-visible:-translate-y-0.5 group-focus-visible:translate-x-0.5 group-focus-visible:opacity-0 motion-reduce:transition-none" />
-        <ArrowUpRight
-          class="absolute inset-0 m-auto size-3.5 -translate-x-0.5 translate-y-0.5 text-muted opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-x-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 motion-reduce:transition-none"
-          size={14}
-          stroke-width={1.5}
-        />
-      </span>
-      <span class="decoration-border decoration-[0.5px] underline-offset-4 group-hover:underline group-focus-visible:underline">
-        View on GitHub
-      </span>
-    </a>
-  </div>
 </section>
