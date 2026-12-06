@@ -57,7 +57,7 @@ const storeTheme = (theme: Theme) => {
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
-    // Keep the theme applied even when it cannot be persisted.
+    // Keep the theme applied even when it cannot be persisted
   }
 };
 
@@ -65,7 +65,7 @@ const clearStoredTheme = () => {
   try {
     localStorage.removeItem(THEME_STORAGE_KEY);
   } catch {
-    // Nothing to clear when storage is unavailable.
+    // Nothing to clear when storage is unavailable
   }
 };
 

@@ -1,17 +1,17 @@
 /**
- * Generates the two binary masks used by Avatar.astro.
+ * Generate the two binary masks used by Avatar.astro
  *
- * The light mask paints the foreground colour where the source is dark.
- * The dark mask is its exact inverse: it paints where the source is light.
+ * The light mask paints the foreground colour where the source is dark
+ * The dark mask is its exact inverse: it paints where the source is light
  * A single Atkinson pass (1/8 of the error to six neighbours) produces the
- * light mask; the dark mask is derived from it so both stay in sync.
+ * light mask; the dark mask is derived from it so both stay in sync
  *
  * The dither is generated at 64x64, the avatar's display size, then scaled
- * 2x with nearest-neighbour so it stays crisp on high-density screens.
+ * 2x with nearest-neighbour so it stays crisp on high-density screens
  *
  * Usage: pnpm generate:avatar [source]
  * Source: src/assets/avatar.png
- * Do not edit the generated PNGs by hand.
+ * Do not edit generated PNGs by hand
  */
 import { join } from 'node:path';
 import sharp from 'sharp';
