@@ -49,6 +49,17 @@ import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
 
     const bar = navigation.querySelector<HTMLElement>('[data-navigation-bar]');
     const isOpen = () => navigation.hasAttribute('data-open');
+    let scrollBeforeOpen: number | null = null;
+
+    const revealBar = () => {
+      if (!bar) return;
+
+      const previousScrollY = window.scrollY;
+
+      bar.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+      scrollBeforeOpen =
+        window.scrollY === previousScrollY ? null : previousScrollY;
+    };
 
     const updateMenuOffset = () => {
       if (!bar) return;
@@ -97,7 +108,10 @@ import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
     const setOpen = (open: boolean) => {
       if (open === isOpen()) return;
 
-      const hadFocus = menu.contains(document.activeElement);
+      const hadFocus = navigation.contains(document.activeElement);
+
+      if (open) revealBar();
+
       navigation.toggleAttribute('data-open', open);
       button.setAttribute('aria-expanded', String(open));
       button.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
@@ -110,6 +124,16 @@ import ThemeToggle from '@components/Navigation/ThemeToggle.astro';
         menu.querySelector<HTMLElement>('a, button')?.focus();
       } else {
         document.removeEventListener('keydown', handleKeydown);
+
+        // Restore scroll only when focus is outside the navigation
+        if (scrollBeforeOpen !== null) {
+          if (!hadFocus) {
+            window.scrollTo({ top: scrollBeforeOpen, behavior: 'instant' });
+          }
+
+          scrollBeforeOpen = null;
+        }
+
         if (hadFocus) button.focus();
       }
     };
