@@ -175,7 +175,29 @@ const describeDay = (count: number, date: string) =>
 
         svg.dataset.initialized = 'true';
 
-        const setLens = (event: PointerEvent) => {
+        const cells = Array.from(
+          svg.querySelectorAll<SVGRectElement>('.contribution-cell'),
+        );
+        const cellCenters = cells.map((cell) => ({
+          cell,
+          x: cell.x.baseVal.value + cell.width.baseVal.value / 2,
+          y: cell.y.baseVal.value + cell.height.baseVal.value / 2,
+        }));
+
+        let pinned = false;
+        let activeCell: SVGRectElement | null = null;
+        let tapStart: { id: number; x: number; y: number } | null = null;
+
+        const isCell = (target: EventTarget | null): target is SVGRectElement =>
+          target instanceof SVGRectElement &&
+          target.classList.contains('contribution-cell');
+
+        const setLens = (x: number, y: number) => {
+          svg.style.setProperty('--lens-x', x + 'px');
+          svg.style.setProperty('--lens-y', y + 'px');
+        };
+
+        const toSvgPoint = (clientX: number, clientY: number) => {
           const rect = svg.getBoundingClientRect();
           const viewBox = svg.viewBox.baseVal;
 
@@ -185,84 +207,138 @@ const describeDay = (count: number, date: string) =>
             !viewBox.width ||
             !viewBox.height
           ) {
-            return;
+            return null;
           }
 
-          const x = ((event.clientX - rect.left) / rect.width) * viewBox.width;
-          const y = ((event.clientY - rect.top) / rect.height) * viewBox.height;
-
-          svg.style.setProperty('--lens-x', x + 'px');
-          svg.style.setProperty('--lens-y', y + 'px');
+          return new DOMPoint(
+            viewBox.x + ((clientX - rect.left) / rect.width) * viewBox.width,
+            viewBox.y + ((clientY - rect.top) / rect.height) * viewBox.height,
+          );
         };
 
-        const setLevel = (level: string) => {
-          svg
-            .querySelectorAll<SVGRectElement>('.contribution-cell')
-            .forEach((cell) => {
-              cell.classList.toggle('is-dimmed', cell.dataset.level !== level);
-            });
+        const setLensFromPointer = (event: PointerEvent) => {
+          const point = toSvgPoint(event.clientX, event.clientY);
+
+          if (!point) return;
+
+          setLens(point.x, point.y);
         };
 
-        const clearLevel = () => {
-          svg
-            .querySelectorAll<SVGRectElement>('.contribution-cell')
-            .forEach((cell) => cell.classList.remove('is-dimmed'));
+        const setLensToCell = (cell: SVGRectElement) => {
+          setLens(
+            cell.x.baseVal.value + cell.width.baseVal.value / 2,
+            cell.y.baseVal.value + cell.height.baseVal.value / 2,
+          );
         };
 
-        const showTooltip = (event: PointerEvent) => {
-          const target = event.target;
+        const findNearestCell = (clientX: number, clientY: number) => {
+          const point = toSvgPoint(clientX, clientY);
 
-          if (!(target instanceof SVGRectElement)) return;
-          if (!target.classList.contains('contribution-cell')) return;
+          if (!point) return null;
 
-          const label = target.dataset.tooltip;
+          let nearest: SVGRectElement | null = null;
+          let nearestDistance = Infinity;
+
+          for (const { cell, x, y } of cellCenters) {
+            const dx = point.x - x;
+            const dy = point.y - y;
+            const distance = dx * dx + dy * dy;
+
+            if (distance < nearestDistance) {
+              nearestDistance = distance;
+              nearest = cell;
+            }
+          }
+
+          return nearest;
+        };
+
+        const setLevel = (level: string | null) => {
+          cells.forEach((cell) => {
+            cell.classList.toggle(
+              'is-dimmed',
+              level !== null && cell.dataset.level !== level,
+            );
+          });
+        };
+
+        const positionTooltip = (cell: SVGRectElement) => {
+          const cellBox = cell.getBoundingClientRect();
+          const figureBox = figure.getBoundingClientRect();
+          const highlightBox = highlight?.getBoundingClientRect();
+          const anchorTop = highlightBox?.top ?? cellBox.top;
+          const anchorBottom = highlightBox?.bottom ?? cellBox.bottom;
+
+          const halfWidth = tooltip.offsetWidth / 2;
+          const x = cellBox.left + cellBox.width / 2 - figureBox.left;
+          const minX = halfWidth + 4;
+          const maxX = figureBox.width - halfWidth - 4;
+          const clampedX =
+            minX > maxX
+              ? figureBox.width / 2
+              : Math.min(Math.max(x, minX), maxX);
+
+          const tooltipHeight = tooltip.offsetHeight;
+          const showBelow = anchorTop - tooltipHeight - 5 < 4;
+
+          tooltip.classList.toggle('-translate-y-full', !showBelow);
+          tooltip.style.left = `${clampedX}px`;
+          tooltip.style.top = showBelow
+            ? `${anchorBottom - figureBox.top + 5}px`
+            : `${anchorTop - figureBox.top - 5}px`;
+        };
+
+        const inspectCell = (cell: SVGRectElement, pin = false) => {
+          const label = cell.dataset.tooltip;
+
           if (!label) return;
 
-          setLens(event);
+          pinned = pin;
+          activeCell = cell;
+          svg.classList.add('has-lens');
 
           if (highlight) {
             highlight.classList.add('is-active');
             highlight.style.setProperty(
               '--cell-x',
-              target.x.baseVal.value + 'px',
+              cell.x.baseVal.value + 'px',
             );
             highlight.style.setProperty(
               '--cell-y',
-              target.y.baseVal.value + 'px',
+              cell.y.baseVal.value + 'px',
             );
           }
 
-          const cellBox = target.getBoundingClientRect();
-          const figureBox = figure.getBoundingClientRect();
-          const highlightBox = highlight?.getBoundingClientRect();
-          const anchorTop = highlightBox?.top ?? cellBox.top;
-
           tooltipText.textContent = label;
-
-          const halfWidth = tooltip.offsetWidth / 2;
-          const x = cellBox.left + cellBox.width / 2 - figureBox.left;
-          const clampedX = Math.min(
-            Math.max(x, halfWidth + 4),
-            figureBox.width - halfWidth - 4,
-          );
-
-          tooltip.style.left = `${clampedX}px`;
-          tooltip.style.top = `${anchorTop - figureBox.top - 5}px`;
+          positionTooltip(cell);
           tooltip.style.opacity = '1';
         };
 
-        const hideTooltip = (event: PointerEvent) => {
-          const related = event.relatedTarget;
-
-          if (
-            related instanceof SVGRectElement &&
-            related.classList.contains('contribution-cell')
-          ) {
-            return;
-          }
-
+        const clearInspection = () => {
+          pinned = false;
+          activeCell = null;
+          svg.classList.remove('has-lens');
           tooltip.style.opacity = '0';
-          if (highlight) highlight.classList.remove('is-active');
+          highlight?.classList.remove('is-active');
+        };
+
+        const hideTooltip = () => {
+          if (pinned) return;
+
+          activeCell = null;
+          tooltip.style.opacity = '0';
+          highlight?.classList.remove('is-active');
+        };
+
+        const releasePinned = () => {
+          if (!pinned) return false;
+
+          pinned = false;
+          activeCell = null;
+          tooltip.style.opacity = '0';
+          highlight?.classList.remove('is-active');
+
+          return true;
         };
 
         levelButtons.forEach((button) => {
@@ -270,14 +346,230 @@ const describeDay = (count: number, date: string) =>
           const enter = () => setLevel(level);
 
           button.addEventListener('pointerenter', enter);
-          button.addEventListener('pointerleave', clearLevel);
+          button.addEventListener('pointerleave', () => setLevel(null));
           button.addEventListener('focus', enter);
-          button.addEventListener('blur', clearLevel);
+          button.addEventListener('blur', () => setLevel(null));
         });
 
-        svg.addEventListener('pointerover', showTooltip);
-        svg.addEventListener('pointerout', hideTooltip);
-        svg.addEventListener('pointermove', setLens);
+        svg.addEventListener('pointerenter', (event) => {
+          if (event.pointerType !== 'mouse') return;
+
+          releasePinned();
+          setLensFromPointer(event);
+          svg.classList.add('has-lens');
+        });
+
+        svg.addEventListener('pointerleave', (event) => {
+          if (event.pointerType !== 'mouse') return;
+
+          clearInspection();
+        });
+
+        svg.addEventListener('pointerover', (event) => {
+          if (event.pointerType !== 'mouse') return;
+
+          releasePinned();
+
+          const target = event.target;
+
+          if (!isCell(target)) {
+            svg.classList.add('has-lens');
+            setLensFromPointer(event);
+
+            return;
+          }
+
+          inspectCell(target);
+          setLensFromPointer(event);
+        });
+
+        svg.addEventListener('pointerout', (event) => {
+          if (event.pointerType !== 'mouse') return;
+
+          const wasPinned = releasePinned();
+
+          if (wasPinned || isCell(event.relatedTarget)) return;
+
+          hideTooltip();
+        });
+
+        svg.addEventListener('pointermove', (event) => {
+          if (event.pointerType === 'mouse') {
+            const wasPinned = releasePinned();
+
+            svg.classList.add('has-lens');
+            setLensFromPointer(event);
+
+            if (wasPinned && isCell(event.target)) {
+              inspectCell(event.target);
+            }
+
+            return;
+          }
+
+          if (!tapStart || event.pointerId !== tapStart.id) return;
+
+          const moved = Math.hypot(
+            event.clientX - tapStart.x,
+            event.clientY - tapStart.y,
+          );
+
+          if (moved > 10) tapStart = null;
+        });
+
+        svg.addEventListener('pointerdown', (event) => {
+          if (event.pointerType === 'mouse') {
+            if (!pinned) return;
+
+            releasePinned();
+            setLensFromPointer(event);
+
+            const target = event.target;
+
+            if (isCell(target)) {
+              inspectCell(target);
+            }
+
+            return;
+          }
+
+          if (!event.isPrimary) {
+            tapStart = null;
+            return;
+          }
+
+          tapStart = {
+            id: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+          };
+        });
+
+        svg.addEventListener('pointerup', (event) => {
+          if (event.pointerType === 'mouse' || !event.isPrimary) return;
+          if (!tapStart || event.pointerId !== tapStart.id) return;
+
+          const tap = tapStart;
+          const moved = Math.hypot(
+            event.clientX - tap.x,
+            event.clientY - tap.y,
+          );
+
+          tapStart = null;
+
+          if (moved > 10) return;
+
+          const cell = findNearestCell(tap.x, tap.y);
+
+          if (!cell) return;
+
+          setLensToCell(cell);
+          inspectCell(cell, true);
+        });
+
+        svg.addEventListener('pointercancel', (event) => {
+          if (!tapStart || event.pointerId !== tapStart.id) return;
+
+          tapStart = null;
+        });
+
+        let outsideTap: { id: number; x: number; y: number } | null = null;
+
+        document.addEventListener('pointerdown', (event) => {
+          if (event.button !== 0) return;
+
+          if (!event.isPrimary) {
+            outsideTap = null;
+            return;
+          }
+
+          if (!pinned) return;
+
+          const target = event.target;
+
+          if (target instanceof Node && svg.contains(target)) return;
+
+          outsideTap = {
+            id: event.pointerId,
+            x: event.clientX,
+            y: event.clientY,
+          };
+        });
+
+        document.addEventListener(
+          'pointermove',
+          (event) => {
+            if (!outsideTap || event.pointerId !== outsideTap.id) return;
+
+            const moved = Math.hypot(
+              event.clientX - outsideTap.x,
+              event.clientY - outsideTap.y,
+            );
+
+            if (moved > 10) outsideTap = null;
+          },
+          { passive: true },
+        );
+
+        document.addEventListener('pointerup', (event) => {
+          if (!outsideTap || event.pointerId !== outsideTap.id) return;
+          if (!event.isPrimary) return;
+
+          const tap = outsideTap;
+          const moved = Math.hypot(
+            event.clientX - tap.x,
+            event.clientY - tap.y,
+          );
+
+          outsideTap = null;
+
+          if (moved > 10) return;
+
+          const target = event.target;
+
+          if (target instanceof Node && svg.contains(target)) return;
+          if (!pinned) return;
+
+          clearInspection();
+        });
+
+        document.addEventListener('pointercancel', (event) => {
+          if (!outsideTap || event.pointerId !== outsideTap.id) return;
+
+          outsideTap = null;
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key !== 'Escape' || !activeCell) return;
+
+          clearInspection();
+        });
+
+        window.addEventListener('resize', () => {
+          if (!activeCell) return;
+
+          positionTooltip(activeCell);
+        });
+
+        let scrollFrame: number | null = null;
+
+        const repositionOnScroll = () => {
+          scrollFrame = null;
+
+          if (!activeCell) return;
+
+          positionTooltip(activeCell);
+        };
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!activeCell || scrollFrame !== null) return;
+
+            scrollFrame = requestAnimationFrame(repositionOnScroll);
+          },
+          { passive: true },
+        );
       });
   };
 
@@ -292,6 +584,12 @@ const describeDay = (count: number, date: string) =>
     --gh-2: light-dark(#40c463, #006d32);
     --gh-3: light-dark(#30a14e, #26a641);
     --gh-4: light-dark(#216e39, #39d353);
+
+    touch-action: pan-x pan-y pinch-zoom;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .gh-level-0 {
@@ -321,7 +619,7 @@ const describeDay = (count: number, date: string) =>
     transition: opacity 120ms var(--ease-out-quart);
   }
 
-  .contribution-graph:hover .contribution-green {
+  .contribution-graph.has-lens .contribution-green {
     opacity: 1;
     clip-path: circle(84px at var(--lens-x, 50%) var(--lens-y, 50%));
   }
