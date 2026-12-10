@@ -1,6 +1,7 @@
 ---
 import Tooltip from '@components/Tooltip/Tooltip.astro';
-import { getActivity } from '@lib/contributions';
+import { getActivity } from '@lib/contributions/activity';
+import { CONTRIBUTION_LEVELS } from '@lib/contributions/levels';
 import { formatDate } from '@lib/formatDate';
 
 const activity = await getActivity();
@@ -11,14 +12,7 @@ const STEP = CELL + GAP;
 const TOP = 18;
 const WIDTH = activity ? activity.weeks.length * STEP - GAP : 0;
 const HEIGHT = TOP + 7 * STEP - GAP;
-const LEVEL_OPACITY = [0.08, 0.2, 0.4, 0.6, 0.85];
-const LEVEL_LABELS = [
-  'Highlight days with no contributions',
-  'Highlight days with few contributions',
-  'Highlight days with some contributions',
-  'Highlight days with many contributions',
-  'Highlight days with the most contributions',
-];
+const LEVEL_OPACITY = CONTRIBUTION_LEVELS.map(({ opacity }) => opacity);
 
 const describeDay = (count: number, date: string) =>
   count === 0
@@ -131,11 +125,11 @@ const describeDay = (count: number, date: string) =>
           aria-label="Contribution level legend"
         >
           <span class="mr-1.5">Less</span>
-          {LEVEL_OPACITY.map((opacity, level) => (
+          {CONTRIBUTION_LEVELS.map(({ level, opacity, label }) => (
             <button
               type="button"
               class="grid size-3.5 cursor-pointer place-items-center rounded-sm transition-colors duration-200 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
-              aria-label={LEVEL_LABELS[level]}
+              aria-label={label}
               data-contribution-level={level}
             >
               <span
@@ -152,432 +146,14 @@ const describeDay = (count: number, date: string) =>
 )}
 
 <script>
-  const initialize = () => {
-    document
-      .querySelectorAll<SVGSVGElement>('[data-contributions-graph]')
-      .forEach((svg) => {
-        if (svg.dataset.initialized === 'true') return;
-
-        const figure = svg.closest('figure');
-        const tooltip = figure?.querySelector<HTMLElement>(
-          '[data-tooltip-panel]',
-        );
-        const tooltipText = figure?.querySelector<HTMLElement>(
-          '[data-tooltip-text]',
-        );
-        const levelButtons = Array.from(
-          figure?.querySelectorAll<HTMLButtonElement>(
-            '[data-contribution-level]',
-          ) ?? [],
-        );
-        const highlight = svg.querySelector<SVGRectElement>(
-          '[data-contribution-highlight]',
-        );
-
-        if (!figure || !tooltip || !tooltipText) return;
-
-        svg.dataset.initialized = 'true';
-
-        const cells = Array.from(
-          svg.querySelectorAll<SVGRectElement>('.contribution-cell'),
-        );
-        const cellCenters = cells.map((cell) => ({
-          cell,
-          x: cell.x.baseVal.value + cell.width.baseVal.value / 2,
-          y: cell.y.baseVal.value + cell.height.baseVal.value / 2,
-        }));
-
-        let pinned = false;
-        let activeCell: SVGRectElement | null = null;
-        let tapStart: { id: number; x: number; y: number } | null = null;
-
-        const isCell = (target: EventTarget | null): target is SVGRectElement =>
-          target instanceof SVGRectElement &&
-          target.classList.contains('contribution-cell');
-
-        const setLens = (x: number, y: number) => {
-          svg.style.setProperty('--lens-x', x + 'px');
-          svg.style.setProperty('--lens-y', y + 'px');
-        };
-
-        const toSvgPoint = (clientX: number, clientY: number) => {
-          const rect = svg.getBoundingClientRect();
-          const viewBox = svg.viewBox.baseVal;
-
-          if (
-            !rect.width ||
-            !rect.height ||
-            !viewBox.width ||
-            !viewBox.height
-          ) {
-            return null;
-          }
-
-          return new DOMPoint(
-            viewBox.x + ((clientX - rect.left) / rect.width) * viewBox.width,
-            viewBox.y + ((clientY - rect.top) / rect.height) * viewBox.height,
-          );
-        };
-
-        const setLensFromPointer = (event: PointerEvent) => {
-          const point = toSvgPoint(event.clientX, event.clientY);
-
-          if (!point) return;
-
-          setLens(point.x, point.y);
-        };
-
-        const setLensToCell = (cell: SVGRectElement) => {
-          setLens(
-            cell.x.baseVal.value + cell.width.baseVal.value / 2,
-            cell.y.baseVal.value + cell.height.baseVal.value / 2,
-          );
-        };
-
-        const findNearestCell = (clientX: number, clientY: number) => {
-          const point = toSvgPoint(clientX, clientY);
-
-          if (!point) return null;
-
-          let nearest: SVGRectElement | null = null;
-          let nearestDistance = Infinity;
-
-          for (const { cell, x, y } of cellCenters) {
-            const dx = point.x - x;
-            const dy = point.y - y;
-            const distance = dx * dx + dy * dy;
-
-            if (distance < nearestDistance) {
-              nearestDistance = distance;
-              nearest = cell;
-            }
-          }
-
-          return nearest;
-        };
-
-        const setLevel = (level: string | null) => {
-          cells.forEach((cell) => {
-            cell.classList.toggle(
-              'is-dimmed',
-              level !== null && cell.dataset.level !== level,
-            );
-          });
-        };
-
-        const positionTooltip = (cell: SVGRectElement) => {
-          const cellBox = cell.getBoundingClientRect();
-          const figureBox = figure.getBoundingClientRect();
-          const highlightBox = highlight?.getBoundingClientRect();
-          const anchorTop = highlightBox?.top ?? cellBox.top;
-          const anchorBottom = highlightBox?.bottom ?? cellBox.bottom;
-
-          const halfWidth = tooltip.offsetWidth / 2;
-          const x = cellBox.left + cellBox.width / 2 - figureBox.left;
-          const minX = halfWidth + 4;
-          const maxX = figureBox.width - halfWidth - 4;
-          const clampedX =
-            minX > maxX
-              ? figureBox.width / 2
-              : Math.min(Math.max(x, minX), maxX);
-
-          const tooltipHeight = tooltip.offsetHeight;
-          const showBelow = anchorTop - tooltipHeight - 5 < 4;
-
-          tooltip.classList.toggle('-translate-y-full', !showBelow);
-          tooltip.style.left = `${clampedX}px`;
-          tooltip.style.top = showBelow
-            ? `${anchorBottom - figureBox.top + 5}px`
-            : `${anchorTop - figureBox.top - 5}px`;
-        };
-
-        const inspectCell = (cell: SVGRectElement, pin = false) => {
-          const label = cell.dataset.tooltip;
-
-          if (!label) return;
-
-          pinned = pin;
-          activeCell = cell;
-          svg.classList.add('has-lens');
-
-          if (highlight) {
-            highlight.classList.add('is-active');
-            highlight.style.setProperty(
-              '--cell-x',
-              cell.x.baseVal.value + 'px',
-            );
-            highlight.style.setProperty(
-              '--cell-y',
-              cell.y.baseVal.value + 'px',
-            );
-          }
-
-          tooltipText.textContent = label;
-          positionTooltip(cell);
-          tooltip.style.opacity = '1';
-        };
-
-        const clearInspection = () => {
-          pinned = false;
-          activeCell = null;
-          svg.classList.remove('has-lens');
-          tooltip.style.opacity = '0';
-          highlight?.classList.remove('is-active');
-        };
-
-        const hideTooltip = () => {
-          if (pinned) return;
-
-          activeCell = null;
-          tooltip.style.opacity = '0';
-          highlight?.classList.remove('is-active');
-        };
-
-        const releasePinned = () => {
-          if (!pinned) return false;
-
-          pinned = false;
-          activeCell = null;
-          tooltip.style.opacity = '0';
-          highlight?.classList.remove('is-active');
-
-          return true;
-        };
-
-        levelButtons.forEach((button) => {
-          const level = button.dataset.contributionLevel ?? '';
-          const enter = () => setLevel(level);
-
-          button.addEventListener('pointerenter', enter);
-          button.addEventListener('pointerleave', () => setLevel(null));
-          button.addEventListener('focus', enter);
-          button.addEventListener('blur', () => setLevel(null));
-        });
-
-        svg.addEventListener('pointerenter', (event) => {
-          if (event.pointerType !== 'mouse') return;
-
-          releasePinned();
-          setLensFromPointer(event);
-          svg.classList.add('has-lens');
-        });
-
-        svg.addEventListener('pointerleave', (event) => {
-          if (event.pointerType !== 'mouse') return;
-
-          clearInspection();
-        });
-
-        svg.addEventListener('pointerover', (event) => {
-          if (event.pointerType !== 'mouse') return;
-
-          releasePinned();
-
-          const target = event.target;
-
-          if (!isCell(target)) {
-            svg.classList.add('has-lens');
-            setLensFromPointer(event);
-
-            return;
-          }
-
-          inspectCell(target);
-          setLensFromPointer(event);
-        });
-
-        svg.addEventListener('pointerout', (event) => {
-          if (event.pointerType !== 'mouse') return;
-
-          const wasPinned = releasePinned();
-
-          if (wasPinned || isCell(event.relatedTarget)) return;
-
-          hideTooltip();
-        });
-
-        svg.addEventListener('pointermove', (event) => {
-          if (event.pointerType === 'mouse') {
-            const wasPinned = releasePinned();
-
-            svg.classList.add('has-lens');
-            setLensFromPointer(event);
-
-            if (wasPinned && isCell(event.target)) {
-              inspectCell(event.target);
-            }
-
-            return;
-          }
-
-          if (!tapStart || event.pointerId !== tapStart.id) return;
-
-          const moved = Math.hypot(
-            event.clientX - tapStart.x,
-            event.clientY - tapStart.y,
-          );
-
-          if (moved > 10) tapStart = null;
-        });
-
-        svg.addEventListener('pointerdown', (event) => {
-          if (event.pointerType === 'mouse') {
-            if (!pinned) return;
-
-            releasePinned();
-            setLensFromPointer(event);
-
-            const target = event.target;
-
-            if (isCell(target)) {
-              inspectCell(target);
-            }
-
-            return;
-          }
-
-          if (!event.isPrimary) {
-            tapStart = null;
-            return;
-          }
-
-          tapStart = {
-            id: event.pointerId,
-            x: event.clientX,
-            y: event.clientY,
-          };
-        });
-
-        svg.addEventListener('pointerup', (event) => {
-          if (event.pointerType === 'mouse' || !event.isPrimary) return;
-          if (!tapStart || event.pointerId !== tapStart.id) return;
-
-          const tap = tapStart;
-          const moved = Math.hypot(
-            event.clientX - tap.x,
-            event.clientY - tap.y,
-          );
-
-          tapStart = null;
-
-          if (moved > 10) return;
-
-          const cell = findNearestCell(tap.x, tap.y);
-
-          if (!cell) return;
-
-          setLensToCell(cell);
-          inspectCell(cell, true);
-        });
-
-        svg.addEventListener('pointercancel', (event) => {
-          if (!tapStart || event.pointerId !== tapStart.id) return;
-
-          tapStart = null;
-        });
-
-        let outsideTap: { id: number; x: number; y: number } | null = null;
-
-        document.addEventListener('pointerdown', (event) => {
-          if (event.button !== 0) return;
-
-          if (!event.isPrimary) {
-            outsideTap = null;
-            return;
-          }
-
-          if (!pinned) return;
-
-          const target = event.target;
-
-          if (target instanceof Node && svg.contains(target)) return;
-
-          outsideTap = {
-            id: event.pointerId,
-            x: event.clientX,
-            y: event.clientY,
-          };
-        });
-
-        document.addEventListener(
-          'pointermove',
-          (event) => {
-            if (!outsideTap || event.pointerId !== outsideTap.id) return;
-
-            const moved = Math.hypot(
-              event.clientX - outsideTap.x,
-              event.clientY - outsideTap.y,
-            );
-
-            if (moved > 10) outsideTap = null;
-          },
-          { passive: true },
-        );
-
-        document.addEventListener('pointerup', (event) => {
-          if (!outsideTap || event.pointerId !== outsideTap.id) return;
-          if (!event.isPrimary) return;
-
-          const tap = outsideTap;
-          const moved = Math.hypot(
-            event.clientX - tap.x,
-            event.clientY - tap.y,
-          );
-
-          outsideTap = null;
-
-          if (moved > 10) return;
-
-          const target = event.target;
-
-          if (target instanceof Node && svg.contains(target)) return;
-          if (!pinned) return;
-
-          clearInspection();
-        });
-
-        document.addEventListener('pointercancel', (event) => {
-          if (!outsideTap || event.pointerId !== outsideTap.id) return;
-
-          outsideTap = null;
-        });
-
-        document.addEventListener('keydown', (event) => {
-          if (event.key !== 'Escape' || !activeCell) return;
-
-          clearInspection();
-        });
-
-        window.addEventListener('resize', () => {
-          if (!activeCell) return;
-
-          positionTooltip(activeCell);
-        });
-
-        let scrollFrame: number | null = null;
-
-        const repositionOnScroll = () => {
-          scrollFrame = null;
-
-          if (!activeCell) return;
-
-          positionTooltip(activeCell);
-        };
-
-        window.addEventListener(
-          'scroll',
-          () => {
-            if (!activeCell || scrollFrame !== null) return;
-
-            scrollFrame = requestAnimationFrame(repositionOnScroll);
-          },
-          { passive: true },
-        );
-      });
-  };
-
-  initialize();
-  document.addEventListener('astro:page-load', initialize);
+  import {
+    destroyContributionGraphs,
+    initializeContributionGraphs,
+  } from '@lib/contributions/graph';
+
+  initializeContributionGraphs();
+  document.addEventListener('astro:page-load', initializeContributionGraphs);
+  document.addEventListener('astro:before-swap', destroyContributionGraphs);
 </script>
 
 <style>
@@ -615,6 +191,29 @@ const describeDay = (count: number, date: string) =>
     fill: var(--gh-4);
   }
 
+  .contribution-cell {
+    transition: opacity 150ms ease-out;
+  }
+
+  .contribution-cell.is-dimmed {
+    opacity: 0.15;
+  }
+
+  .contribution-level-button {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .contribution-level-button[aria-pressed='true'] {
+    background-color: var(--color-surface);
+    box-shadow: 0 0 0 1px var(--color-accent);
+  }
+
+  .contribution-level-swatch {
+    width: min(0.625rem, 25px);
+    height: min(0.625rem, 25px);
+  }
+
   .contribution-green {
     opacity: 0;
     pointer-events: none;
@@ -625,14 +224,6 @@ const describeDay = (count: number, date: string) =>
   .contribution-graph.has-lens .contribution-green {
     opacity: 1;
     clip-path: circle(84px at var(--lens-x, 50%) var(--lens-y, 50%));
-  }
-
-  .contribution-cell {
-    transition: opacity 150ms ease-out;
-  }
-
-  .contribution-cell.is-dimmed {
-    opacity: 0.15;
   }
 
   .contribution-highlight {
