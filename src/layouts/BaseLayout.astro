@@ -60,6 +60,7 @@ const jsonLdGraph = {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <meta name="theme-color" id="theme-color" content="#fcfcfc" />
     <Font cssVariable="--font-geist" preload />
     <Font cssVariable="--font-geist-mono" />
     <script is:inline>
@@ -127,6 +128,11 @@ const jsonLdGraph = {
           const svg = document.querySelector('#favicon-svg');
           const lightIco = document.querySelector('#favicon-light-ico');
           const darkIco = document.querySelector('#favicon-dark-ico');
+          const themeColor = document.querySelector('#theme-color');
+
+          if (themeColor instanceof HTMLMetaElement) {
+            themeColor.content = theme === 'dark' ? '#0a0a0a' : '#fcfcfc';
+          }
 
           if (!(svg instanceof HTMLLinkElement)) return;
           if (!(lightIco instanceof HTMLLinkElement)) return;
