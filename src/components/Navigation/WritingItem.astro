@@ -1,5 +1,6 @@
 ---
 import { getFeaturedPosts } from '@lib/posts';
+import { getNavAriaCurrent } from '@lib/urls';
 import FlyoutPanel, {
   type NavigationAriaCurrent,
 } from '@components/Navigation/FlyoutPanel.astro';
@@ -10,14 +11,12 @@ interface Props {
 
 const { currentPath } = Astro.props;
 
-const href = '/writing';
+const href = '/writing/';
 const label = 'Writing';
-const ariaCurrent: NavigationAriaCurrent | undefined =
-  currentPath === href
-    ? 'page'
-    : currentPath.startsWith(`${href}/`)
-      ? 'location'
-      : undefined;
+const ariaCurrent: NavigationAriaCurrent | undefined = getNavAriaCurrent(
+  currentPath,
+  href,
+);
 
 const items = getFeaturedPosts().filter((post) => post.description);
 ---

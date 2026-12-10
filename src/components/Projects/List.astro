@@ -31,7 +31,7 @@ const Heading = secondary ? 'h3' : 'h2';
           )}
           <Heading class="text-sm font-medium tracking-tight text-balance">
             <Link
-              href={project.slug ? `/projects/${project.slug}` : project.url}
+              href={project.slug ? `/projects/${project.slug}/` : project.url}
               aria-label={
                 isExternal ? `${project.title} (opens in new tab)` : undefined
               }

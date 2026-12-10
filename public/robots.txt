@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://agustn.com/sitemap-index.xml

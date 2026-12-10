@@ -1,3 +1,5 @@
+import { withTrailingSlash } from '@lib/urls';
+
 export type PostFrontmatter = {
   title: string;
   pubDate: string | Date;
@@ -26,7 +28,7 @@ export const getPosts = (): Post[] =>
     ),
   )
     .map(({ url, frontmatter }) => ({
-      url,
+      url: withTrailingSlash(url),
       title: frontmatter.title,
       description: frontmatter.description,
       date: new Date(frontmatter.pubDate),

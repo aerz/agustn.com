@@ -7,14 +7,14 @@ The site contains writing about software development, selected personal projects
 ## Main pages
 
 - [Home](https://agustn.com/): A short introduction, current focus, and recent GitHub activity.
-- [Writing](https://agustn.com/writing): Notes on software development, the web, and the decisions behind building thoughtful products.
-- [Projects](https://agustn.com/projects): A selection of personal software projects.
-- [Links](https://agustn.com/links): A curated collection of articles, tools, and resources.
+- [Writing](https://agustn.com/writing/): Notes on software development, the web, and the decisions behind building thoughtful products.
+- [Projects](https://agustn.com/projects/): A selection of personal software projects.
+- [Links](https://agustn.com/links/): A curated collection of articles, tools, and resources.
 
 ## Projects
 
-- [Octarine Raycast](https://agustn.com/projects/octarine-raycast): A Raycast extension for searching notes, browsing attachments and opening Daily Desk notes in Octarine.
-- [Kaygan](https://agustn.com/projects/kaygan): A macOS app for a smoother, more natural mouse experience.
+- [Octarine Raycast](https://agustn.com/projects/octarine-raycast/): A Raycast extension for searching notes, browsing attachments and opening Daily Desk notes in Octarine.
+- [Kaygan](https://agustn.com/projects/kaygan/): A macOS app for a smoother, more natural mouse experience.
 
 ## Optional
 

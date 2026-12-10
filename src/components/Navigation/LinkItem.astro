@@ -1,4 +1,6 @@
 ---
+import { getNavAriaCurrent } from '@lib/urls';
+
 interface Props {
   currentPath: string;
   href: string;
@@ -6,12 +8,7 @@ interface Props {
 }
 
 const { currentPath, href, label } = Astro.props;
-const ariaCurrent =
-  currentPath === href
-    ? 'page'
-    : currentPath.startsWith(`${href}/`)
-      ? 'location'
-      : undefined;
+const ariaCurrent = getNavAriaCurrent(currentPath, href);
 ---
 
 <div class="flex items-center self-stretch">

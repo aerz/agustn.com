@@ -1,13 +1,33 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
 
 import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
   site: 'https://agustn.com',
-  integrations: [mdx()],
+  // Prerendered pages are emitted as directories; canonical URLs keep a trailing slash
+  build: {
+    format: 'directory',
+  },
+  trailingSlash: 'always',
+  integrations: [
+    mdx(),
+    sitemap({
+      filter: (page) => {
+        const { pathname } = new URL(page);
+
+        return (
+          pathname !== '/404/' &&
+          pathname !== '/404' &&
+          pathname !== '/404.html' &&
+          pathname !== '/rss.xml'
+        );
+      },
+    }),
+  ],
 
   fonts: [
     {
