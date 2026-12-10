@@ -118,7 +118,7 @@ const describeDay = (count: number, date: string) =>
         class="w-max -translate-x-1/2 -translate-y-full tabular-nums"
       />
 
-      <figcaption class="mt-3 flex flex-col gap-2 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
+      <figcaption class="mt-3 flex flex-col gap-2 text-xs text-muted sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <span>
           <span class="font-mono font-medium text-foreground tabular-nums">
             {activity.total.toLocaleString('en-US')}
@@ -126,7 +126,7 @@ const describeDay = (count: number, date: string) =>
           contributions in the last year
         </span>
         <div
-          class="flex items-center gap-0.5"
+          class="flex max-w-full flex-wrap items-center gap-x-0.5 gap-y-1"
           role="group"
           aria-label="Contribution level legend"
         >
