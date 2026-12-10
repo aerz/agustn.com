@@ -4,10 +4,10 @@ import Avatar from '@components/Home/Avatar.astro';
 import Contributions from '@components/Home/Contributions.astro';
 import ExternalLink from '@components/Links/External.astro';
 import { CONTACT_EMAIL, CONTACT_SOCIALS } from '@data/contact';
+import { SITE_DESCRIPTION, SITE_NAME } from '@data/site';
 
-const title = 'Agustín Cisneros';
-const description =
-  'Full-stack developer. I build web products end to end, mostly in TypeScript. I like small, focused tools—the kind that do one thing well.';
+const title = SITE_NAME;
+const description = SITE_DESCRIPTION;
 ---
 
 <BaseLayout title={title} description={description}>

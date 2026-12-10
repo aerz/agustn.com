@@ -3,22 +3,57 @@ import { Font } from 'astro:assets';
 import '@styles/global.css';
 import Navigation from '@components/Navigation/Navigation.astro';
 import Footer from '@components/Footer/Footer.astro';
+import { CONTACT_X } from '@data/contact';
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_ALT,
+  DEFAULT_OG_IMAGE_HEIGHT,
+  DEFAULT_OG_IMAGE_WIDTH,
+  DEFAULT_ROBOTS,
+  SITE_NAME,
+} from '@data/site';
+import {
+  buildPersonJsonLd,
+  buildWebsiteJsonLd,
+  serializeJsonLd,
+  type JsonLd,
+} from '@lib/seo';
 import {
   DARK_MODE_QUERY,
   SUPPORTED_THEMES,
   THEME_STORAGE_KEY,
 } from '@lib/theme';
+import { getCanonicalURL } from '@lib/urls';
 
 interface Props {
   title: string;
   description: string;
+  ogType?: 'website' | 'article';
+  article?: {
+    publishedTime: string;
+    section?: string;
+  };
+  jsonLd?: JsonLd | JsonLd[];
   children: any;
 }
 
-const { title, description } = Astro.props;
-const siteTitle = 'Agustín Cisneros';
-const pageTitle = title === siteTitle ? title : `${title} | ${siteTitle}`;
-const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const { title, description, ogType = 'website', article, jsonLd } = Astro.props;
+
+const canonicalURL = getCanonicalURL(
+  Astro.url.pathname,
+  Astro.site ?? Astro.url,
+);
+const ogImageURL = new URL(DEFAULT_OG_IMAGE, canonicalURL.origin);
+const pageTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
+const pageJsonLd = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const jsonLdGraph = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    buildWebsiteJsonLd(canonicalURL.origin),
+    buildPersonJsonLd(canonicalURL.origin),
+    ...pageJsonLd,
+  ],
+};
 ---
 
 <!doctype html>
@@ -113,8 +148,50 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <meta name="generator" content={Astro.generator} />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content={DEFAULT_ROBOTS} />
     <link rel="canonical" href={canonicalURL} />
     <link rel="describedby" href="/llms.txt" />
+
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content={ogImageURL} />
+    <meta property="og:image:alt" content={DEFAULT_OG_IMAGE_ALT} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content={String(DEFAULT_OG_IMAGE_WIDTH)} />
+    <meta
+      property="og:image:height"
+      content={String(DEFAULT_OG_IMAGE_HEIGHT)}
+    />
+
+    {article && (
+      <>
+        <meta
+          property="article:published_time"
+          content={article.publishedTime}
+        />
+        {article.section && (
+          <meta property="article:section" content={article.section} />
+        )}
+      </>
+    )}
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content={CONTACT_X.handle} />
+    <meta name="twitter:creator" content={CONTACT_X.handle} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageURL} />
+    <meta name="twitter:image:alt" content={DEFAULT_OG_IMAGE_ALT} />
+
+    <script
+      type="application/ld+json"
+      is:inline
+      set:html={serializeJsonLd(jsonLdGraph)}
+    />
   </head>
   <body class="flex min-h-dvh flex-col overflow-x-clip antialiased bg-background text-foreground selection:bg-accent selection:text-background">
     <Navigation />
