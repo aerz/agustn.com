@@ -1,26 +1,29 @@
+[Astro 7](https://docs.astro.build) + MDX + Tailwind 4 on Cloudflare Workers,
+TypeScript strict. Use pnpm; setup is in [README.md](README.md).
+
 ## Development
 
-When starting the dev server, use background mode:
-
+```sh
+pnpm exec astro dev --background
+pnpm exec astro dev stop    # or: status, logs
 ```
-astro dev --background
-```
 
-Manage the background server with `astro dev stop`, `astro dev status`, and `astro dev logs`.
+Before finishing: `pnpm check` (0 errors, 0 warnings) and
+`pnpm exec prettier --write <files>`. For visible changes, check desktop,
+tablet, mobile. Report measurements, not impressions.
 
 ## Code style
 
-Code and comments in English; inline comments brief, no trailing period; file headers may be detailed
+Code and comments in English. Inline comments brief, no trailing period. File
+headers may be detailed.
 
-## Documentation
+## Deployment
 
-Full documentation: https://docs.astro.build
+Production is the Cloudflare Worker `agustn-com` at https://agustn.com, deployed
+by GitHub Actions from `deploy`. Do not commit, push, deploy or publish unless
+explicitly asked. Read [`docs/agents/deployment.md`](docs/agents/deployment.md)
+before changing the pipeline, deploying, or rolling back.
 
-Consult these guides before working on related tasks:
+## Content
 
-- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
-- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
-- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
-- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
-- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
-- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+Posts are MDX files in `src/pages/writing/`; `src/lib/posts.ts` builds the list.
