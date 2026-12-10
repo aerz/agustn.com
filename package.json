@@ -13,7 +13,9 @@
     "check": "astro check",
     "format": "prettier . --write",
     "generate:avatar": "node scripts/avatar-mask.mjs",
-    "build": "astro check && astro build",
+    "generate:og": "node scripts/generate-og.mjs",
+    "check:og": "node scripts/check-og.mjs",
+    "build": "astro check && astro build && node scripts/check-og.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },
